@@ -1,0 +1,354 @@
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-people-fill text-primary me-2"></i>
+                {{ 'memberManagement.title' | translate }}
+            </h2>
+            <p class="text-muted mb-0">{{ 'memberManagement.subtitle' | translate }}</p>
+        </div>
+        <button class="btn btn-primary btn-lg" (click)="openCreateDialog()">
+            <i class="bi bi-person-plus-fill me-2"></i>
+            {{ 'memberManagement.addAdmin' | translate }}
+        </button>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-people fs-1 opacity-75"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0 text-white-50">{{ 'memberManagement.totalAdmins' | translate }}</h6>
+                            <h2 class="mb-0 fw-bold">{{ admins.length }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-shield-check fs-1 opacity-75"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0 text-white-50">{{ 'memberManagement.activeAdmins' | translate }}</h6>
+                            <h2 class="mb-0 fw-bold">{{ admins.length }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-person-badge fs-1 opacity-75"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0 text-white-50">{{ 'memberManagement.currentSession' | translate }}</h6>
+                            <h2 class="mb-0 fw-bold">1</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">{{ 'memberManagement.loading' | translate }}</p>
+    </div>
+
+    <!-- Admins Grid -->
+    <div *ngIf="!isLoading" class="row g-4">
+        <div class="col-lg-4 col-md-6" *ngFor="let admin of admins">
+            <div class="card h-100 border-0 shadow-sm hover-card" 
+                 [class.border-primary]="isCurrentAdmin(admin._id)"
+                 [class.border-3]="isCurrentAdmin(admin._id)">
+                <div class="card-body p-4">
+                    <!-- Current User Badge -->
+                    <div *ngIf="isCurrentAdmin(admin._id)" class="position-absolute top-0 end-0 m-3">
+                        <span class="badge bg-primary">
+                            <i class="bi bi-star-fill me-1"></i>
+                            {{ 'memberManagement.you' | translate }}
+                        </span>
+                    </div>
+
+                    <!-- Profile Image -->
+                    <div class="text-center mb-3">
+                        <div class="position-relative d-inline-block">
+                            <img 
+                                 [lazyLoad]="getAdminImageUrl(admin.image)"
+                                 [defaultImage]="'/assets/defaultImages/user_default.png'"
+                                 alt="Profile"
+                                 class="rounded-circle border border-3 border-primary shadow-sm"
+                                 style="width: 100px; height: 100px; object-fit: cover;"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                            <!-- <div *ngIf="!admin.image" 
+                                 class="rounded-circle border border-3 border-primary bg-gradient d-flex align-items-center justify-content-center shadow-sm"
+                                 style="width: 100px; height: 100px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <span class="text-white fw-bold fs-2">{{ getInitials(admin.username) }}</span>
+                            </div> -->
+                            <span class="position-absolute bottom-0 end-0 badge rounded-pill bg-success p-2">
+                                <span class="visually-hidden">Online</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Username -->
+                    <h5 class="text-center mb-2 fw-bold">{{ admin.username }}</h5>
+                    <p class="text-center text-muted mb-3">
+                        <i class="bi bi-shield-check text-primary me-1"></i>
+                        {{ 'memberManagement.administrator' | translate }}
+                    </p>
+
+                    <hr class="my-3">
+
+                    <!-- Info -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar-check me-1"></i>
+                                {{ 'memberManagement.joined' | translate }}:
+                            </small>
+                            <small class="fw-bold">{{ getJoinedDuration(admin.createdAt) }}</small>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-clock-history me-1"></i>
+                                {{ 'memberManagement.lastUpdate' | translate }}:
+                            </small>
+                            <small class="fw-bold">{{ admin.updatedAt | date: 'MMM d, y' }}</small>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary btn-sm" (click)="openEditDialog(admin)">
+                            <i class="bi bi-pencil-square me-2"></i>
+                            {{ 'memberManagement.edit' | translate }}
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" 
+                                (click)="deleteAdmin(admin._id)"
+                                [disabled]="isCurrentAdmin(admin._id)">
+                            <i class="bi bi-trash me-2"></i>
+                            {{ 'memberManagement.delete' | translate }}
+                        </button>
+                    </div>
+
+                    <!-- Delete Protection Notice -->
+                    <div *ngIf="isCurrentAdmin(admin._id)" class="alert alert-info mt-3 mb-0 py-2 px-3">
+                        <small>
+                            <i class="bi bi-info-circle me-1"></i>
+                            {{ 'memberManagement.cannotDeleteSelf' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="col-12" *ngIf="admins.length === 0">
+            <div class="text-center py-5">
+                <i class="bi bi-people text-muted" style="font-size: 4rem;"></i>
+                <h4 class="mt-3 text-muted">{{ 'memberManagement.noAdmins' | translate }}</h4>
+                <p class="text-muted">{{ 'memberManagement.addFirstAdmin' | translate }}</p>
+                <button class="btn btn-primary mt-3" (click)="openCreateDialog()">
+                    <i class="bi bi-person-plus-fill me-2"></i>
+                    {{ 'memberManagement.addAdmin' | translate }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Dialog -->
+<p-dialog [modal]="true" 
+          [header]="(isEditMode ? 'memberManagement.editAdmin' : 'memberManagement.createAdmin') | translate" 
+          [draggable]="false"
+          [resizable]="false" 
+          [(visible)]="displayDialog" 
+          [style]="{ width: '600px' }"
+          styleClass="admin-dialog">
+    
+    <div class="dialog-content">
+        <form #adminFormElement="ngForm">
+            <!-- Username -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">
+                    <i class="bi bi-person text-primary me-2"></i>
+                    {{ 'memberManagement.username' | translate }}
+                    <span class="text-danger">*</span>
+                </label>
+                <input [(ngModel)]="adminForm.username" 
+                       name="username" 
+                       class="form-control form-control-lg" 
+                       type="text" 
+                       required
+                       placeholder="Enter username"
+                       [class.is-invalid]="!adminForm.username && adminFormElement.submitted" />
+                <div *ngIf="!adminForm.username && adminFormElement.submitted" class="invalid-feedback d-block">
+                    {{ 'memberManagement.usernameRequired' | translate }}
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">
+                    <i class="bi bi-lock text-primary me-2"></i>
+                    {{ 'memberManagement.password' | translate }}
+                    <span class="text-danger" *ngIf="!isEditMode">*</span>
+                    <small class="text-muted" *ngIf="isEditMode">({{ 'memberManagement.leaveBlank' | translate }})</small>
+                </label>
+                <div class="input-group">
+                    <input [(ngModel)]="adminForm.password" 
+                           name="password" 
+                           class="form-control form-control-lg" 
+                           [type]="showPassword ? 'text' : 'password'"
+                           [required]="!isEditMode"
+                           minlength="6"
+                           placeholder="Enter password (min 6 characters)"
+                           [class.is-invalid]="!isEditMode && !adminForm.password && adminFormElement.submitted" />
+                    <button class="btn btn-outline-secondary" 
+                            type="button" 
+                            (click)="showPassword = !showPassword">
+                        <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+                    </button>
+                </div>
+                <div *ngIf="!isEditMode && !adminForm.password && adminFormElement.submitted" class="invalid-feedback d-block">
+                    {{ 'memberManagement.passwordRequired' | translate }}
+                </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">
+                    <i class="bi bi-shield-check text-primary me-2"></i>
+                    {{ 'memberManagement.confirmPassword' | translate }}
+                    <span class="text-danger" *ngIf="!isEditMode || adminForm.password">*</span>
+                </label>
+                <div class="input-group">
+                    <input [(ngModel)]="adminForm.confirmPassword" 
+                           name="confirmPassword" 
+                           class="form-control form-control-lg" 
+                           [type]="showConfirmPassword ? 'text' : 'password'"
+                           [required]="!isEditMode || adminForm.password"
+                           placeholder="Confirm password"
+                           [class.is-invalid]="(!isEditMode && !adminForm.confirmPassword && adminFormElement.submitted) || (adminForm.password && adminForm.password !== adminForm.confirmPassword)" />
+                    <button class="btn btn-outline-secondary" 
+                            type="button" 
+                            (click)="showConfirmPassword = !showConfirmPassword">
+                        <i class="bi" [class.bi-eye]="!showConfirmPassword" [class.bi-eye-slash]="showConfirmPassword"></i>
+                    </button>
+                </div>
+                <div *ngIf="adminForm.password && adminForm.confirmPassword && adminForm.password !== adminForm.confirmPassword" 
+                     class="text-danger small mt-1">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    {{ 'memberManagement.passwordMismatch' | translate }}
+                </div>
+            </div>
+
+            <!-- Profile Image -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">
+                    <i class="bi bi-image text-primary me-2"></i>
+                    {{ 'memberManagement.profileImage' | translate }}
+                    <span class="text-danger" *ngIf="!isEditMode">*</span>
+                    <small class="text-muted" *ngIf="isEditMode">({{ 'memberManagement.optional' | translate }})</small>
+                </label>
+
+                <!-- Current Image Preview (Edit Mode) -->
+                <div *ngIf="isEditMode && imagePreviewUrl && !selectedImageFile" class="mb-3">
+                    <div class="d-flex align-items-center gap-3 p-3 bg-light rounded">
+                        <img [lazyLoad]="imagePreviewUrl" 
+                        [defaultImage]="'/assets/defaultImages/user_default.png'"
+                             alt="Current profile" 
+                             class="rounded"
+                             style="width: 80px; height: 80px; object-fit: cover;">
+                        <div class="flex-grow-1">
+                            <p class="mb-1 fw-bold">{{ 'memberManagement.currentImage' | translate }}</p>
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-primary" 
+                                    onclick="document.getElementById('adminImageInput').click()">
+                                <i class="bi bi-upload me-1"></i>
+                                {{ 'memberManagement.changeImage' | translate }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- New Image Preview -->
+                <div *ngIf="imagePreviewUrl && selectedImageFile" class="mb-3">
+                    <div class="position-relative d-inline-block">
+                        <img [lazyLoad]="imagePreviewUrl" 
+                        [defaultImage]="'/assets/defaultImages/user_default.png'"
+                             alt="New profile" 
+                             class="rounded border"
+                             style="width: 120px; height: 120px; object-fit: cover;">
+                        <button type="button" 
+                                class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2 rounded-circle"
+                                (click)="removeSelectedImage()"
+                                style="width: 32px; height: 32px; padding: 0;">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upload Input -->
+                <input type="file" 
+                       id="adminImageInput"
+                       class="form-control" 
+                       accept="image/jpeg,image/jpg,image/png,image/webp"
+                       (change)="onImageSelected($event)"
+                       [class.is-invalid]="!isEditMode && !selectedImageFile && !imagePreviewUrl && adminFormElement.submitted"
+                       [class.d-none]="isEditMode && imagePreviewUrl && !selectedImageFile">
+                <div class="form-text">
+                    <i class="bi bi-info-circle me-1"></i>
+                    {{ 'memberManagement.imageHint' | translate }}
+                </div>
+                <div *ngIf="!isEditMode && !selectedImageFile && !imagePreviewUrl && adminFormElement.submitted" class="invalid-feedback d-block">
+                    {{ 'memberManagement.imageRequired' | translate }}
+                </div>
+            </div>
+
+            <!-- Password Requirements -->
+            <div class="alert alert-info mb-0" *ngIf="!isEditMode || adminForm.password">
+                <i class="bi bi-info-circle me-2"></i>
+                <strong>{{ 'memberManagement.passwordRequirements' | translate }}:</strong>
+                <ul class="mb-0 mt-2">
+                    <li>{{ 'memberManagement.minLength' | translate }}</li>
+                    <li>{{ 'memberManagement.matchPasswords' | translate }}</li>
+                </ul>
+            </div>
+        </form>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="d-flex justify-content-end gap-2">
+            <button type="button" 
+                    class="btn btn-secondary" 
+                    (click)="displayDialog = false">
+                <i class="bi bi-x-circle me-2"></i>
+                {{ 'memberManagement.cancel' | translate }}
+            </button>
+            <button type="button" 
+                    class="btn btn-primary" 
+                    (click)="saveAdmin()">
+                <i class="bi" [class.bi-check-circle]="!isEditMode" [class.bi-arrow-repeat]="isEditMode" class="me-2"></i>
+                {{ (isEditMode ? 'memberManagement.update' : 'memberManagement.create') | translate }}
+            </button>
+        </div>
+    </ng-template>
+</p-dialog>

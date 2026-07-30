@@ -1,0 +1,16 @@
+/* Add horizontal space between tab headers */
+// ::ng-deep .p-tabview .p-tabview-nav li {
+//     margin-right: 15px; /* adjust as needed */
+// }
+
+/* Optional: increase padding inside tab titles */
+// ::ng-deep .p-tabview .p-tabview-nav .p-tabview-nav-link {
+//     padding: 0.75rem 1.5rem; /* adjust as needed */
+// }
+
+.bg-warning{
+    background-color: rgba(255, 255, 0, 0.439) !important;
+}
+.bg-success{
+    background-color: rgba(172, 255, 47, 0.668) !important;
+}

@@ -1,0 +1,133 @@
+
+.momayaz-carousel {
+    position: relative;
+
+    // Ensure the carousel content respects RTL/LTR
+    .carousel-item-wrapper {
+        height: 100%;
+    }
+}
+
+// Services Section Styles
+.services-section {
+    padding: 2rem 0;
+
+    .section-title {
+        margin-bottom: 3rem;
+
+        // &::after {
+        //     left: 50%;
+        //     transform: translateX(-50%);
+        // }
+    }
+}
+.service-card {
+    background: var(--surface-color);
+    padding: 2rem;
+    border-radius: var(--border-radius-lg);
+    text-align: center;
+    height: 100%;
+    transition: var(--transition-default);
+    border: 1px solid transparent;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+
+    // Entrance Animation
+    animation: fadeInUp 0.6s ease-out backwards;
+
+    // Staggered animation delays
+    @for $i from 1 through 4 {
+        &:nth-child(#{$i}) {
+            animation-delay: #{$i * 0.1}s;
+        }
+    }
+
+    &:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--light-accent);
+        background: var(--bg-color);
+
+        .icon-wrapper {
+            background: var(--btn-color);
+            color: var(--text-light);
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 10px 20px rgba(210, 4, 45, 0.3);
+        }
+
+        .service-title {
+            color: var(--primary-color);
+        }
+    }
+
+    .icon-wrapper {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1.5rem;
+        background: var(--bg-color);
+        border-radius: var(--border-radius-full);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        transition: var(--transition-default);
+        box-shadow: var(--shadow-md);
+    }
+
+    .service-title {
+        font-size: 1.25rem;
+        font-weight: var(--font-weight-bold);
+        margin-bottom: 1rem;
+        color: var(--text-color);
+        transition: var(--transition-fast);
+    }
+
+    .service-desc {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        line-height: var(--line-height-relaxed);
+        margin: 0;
+    }
+}
+
+// Keyframes
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Responsive Adjustments
+@media (max-width: 768px) {
+    .services-section {
+        .section-title {
+            margin-bottom: 2rem;
+        }
+        .service-desc {
+           font-size: 0.65rem;
+        }
+    }
+
+    .service-card {
+        padding: 1.5rem;
+
+        .icon-wrapper {
+            width: 60px;
+            height: 60px;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .service-title {
+            font-size: 1.1rem;
+        }
+    }
+}

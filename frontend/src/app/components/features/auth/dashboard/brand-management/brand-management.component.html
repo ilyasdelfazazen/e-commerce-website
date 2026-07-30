@@ -1,0 +1,340 @@
+<div class="container-fluid p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{{ "brandManagement.title" | translate }}</h2>
+    <button class="btn btn-primary" (click)="openCreateDialog()">
+      <i class="bi bi-plus-circle me-2"></i
+      >{{ "brandManagement.createBrand" | translate }}
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th style="width: 8%">{{ "brandManagement.logo" | translate }}</th>
+          <th style="width: 25%">
+            {{ "brandManagement.brandName" | translate }}
+          </th>
+          <th style="width: 20%">
+            {{ "brandManagement.category" | translate }}
+          </th>
+          <th style="width: 15%">
+            {{ "brandManagement.products" | translate }}
+          </th>
+          <th style="width: 12%">{{ "code_105" | translate }}</th>
+          <th class="text-end" style="width: 20%">
+            {{ "code_1050" | translate }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let brand of brands">
+          <td>
+            <div class="brand-logo-container">
+              <img
+                [lazyLoad]="getBrandIconUrl(brand.icon)"
+                [defaultImage]="'/assets/defaultImages/brand_default.png'"
+                [alt]="brand.name"
+                class="brand-logo img-thumbnail"
+                style="width: 60px; height: 60px; object-fit: contain"
+              />
+              <!-- <div
+                *ngIf="!brand.icon"
+                class="brand-logo-placeholder bg-light border rounded d-flex align-items-center justify-content-center"
+                style="width: 60px; height: 60px"
+              >
+                <i class="bi bi-image text-muted fs-4"></i>
+              </div> -->
+            </div>
+          </td>
+          <td>
+            <strong>{{ brand.name }}</strong>
+          </td>
+          <td>
+            <span class="badge bg-secondary">
+              <i class="bi bi-folder me-1"></i>
+              {{ getCategoryName(brand.categoryId) | translateField }}
+            </span>
+          </td>
+          <td>
+            <span class="badge bg-info text-dark">
+              {{ brand.productCount || 0 }}
+              {{ "brandManagement.items" | translate }}
+            </span>
+          </td>
+          <td>
+            <span
+              class="badge"
+              [class.bg-success]="brand.isActive"
+              [class.bg-secondary]="!brand.isActive"
+            >
+              <i
+                class="bi"
+                [class.bi-check-circle]="brand.isActive"
+                [class.bi-x-circle]="!brand.isActive"
+              ></i>
+              {{
+                (brand.isActive
+                  ? "brandManagement.active"
+                  : "brandManagement.inactive"
+                ) | translate
+              }}
+            </span>
+          </td>
+          <td class="text-end">
+            <div class="btn-group" role="group">
+              <button
+                class="btn btn-sm btn-outline-primary"
+                (click)="openEditDialog(brand)"
+                [title]="'brandManagement.edit' | translate"
+              >
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <button
+                class="btn btn-sm btn-outline-danger"
+                (click)="deleteBrand(brand._id)"
+                [title]="'brandManagement.delete' | translate"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="brands.length === 0">
+          <td colspan="6" class="text-center text-muted py-4">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            {{ "brandManagement.noBrands" | translate }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Create/Edit Dialog -->
+<p-dialog
+  [modal]="true"
+  [header]="
+    (isEditMode ? 'brandManagement.editBrand' : 'brandManagement.createBrand')
+      | translate
+  "
+  [draggable]="false"
+  [resizable]="false"
+  [(visible)]="displayDialog"
+  [style]="{ width: '700px' }"
+  styleClass="brand-dialog"
+>
+  <div class="dialog-content">
+    <form #brandForm="ngForm">
+      <!-- Brand Name -->
+      <div class="mb-4">
+        <label class="form-label fw-bold">
+          {{ "brandManagement.brandName" | translate }}
+          <span class="text-danger">*</span>
+        </label>
+        <input
+          [(ngModel)]="newBrand.name"
+          name="brandName"
+          class="form-control form-control-lg"
+          type="text"
+          required
+          placeholder="Apple, Samsung, Dell, HP, Lenovo..."
+          [class.is-invalid]="!newBrand.name && brandForm.submitted"
+        />
+        <div
+          *ngIf="!newBrand.name && brandForm.submitted"
+          class="invalid-feedback d-block"
+        >
+          {{ "brandManagement.frenchRequired" | translate }}
+        </div>
+      </div>
+
+      <!-- Status Toggle -->
+      <div class="form-check form-switch mb-3">
+        <input
+          [(ngModel)]="newBrand.isActive"
+          name="isActive"
+          class="form-check-input"
+          type="checkbox"
+          id="isActive"
+          role="switch"
+          style="cursor: pointer"
+        />
+        <label class="form-check-label" for="isActive" style="cursor: pointer">
+          <strong>{{ "brandManagement.active" | translate }}</strong>
+          <small class="text-muted d-block">
+            {{ "brandManagement.activeHint" | translate }}
+          </small>
+        </label>
+      </div>
+
+      <!-- Brand Logo/Icon Upload -->
+      <div class="mb-4">
+        <label class="form-label fw-bold">
+          {{ "brandManagement.logo" | translate }}
+          <span class="text-danger" *ngIf="!isEditMode">*</span>
+          <small class="text-muted" *ngIf="isEditMode"
+            >({{ "brandManagement.optional" | translate }})</small
+          >
+        </label>
+
+        <!-- Current Logo Preview (Edit Mode) -->
+        <div
+          *ngIf="isEditMode && iconPreviewUrl && !selectedIconFile"
+          class="mb-3"
+        >
+          <div class="d-flex align-items-center gap-3">
+            <div
+              class="border rounded p-2 bg-light"
+              style="width: 120px; height: 120px"
+            >
+              <img
+                [lazyLoad]="iconPreviewUrl"
+                [defaultImage]="'/assets/defaultImages/brand_default.png'"
+                alt="Current logo"
+                class="img-fluid"
+                style="max-width: 100%; max-height: 100%; object-fit: contain"
+              />
+            </div>
+            <div>
+              <p class="mb-1 text-muted small">
+                {{ "brandManagement.currentLogo" | translate }}
+              </p>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                onclick="document.getElementById('iconInput').click()"
+              >
+                <i class="bi bi-upload me-1"></i>
+                {{ "brandManagement.changeLogo" | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- New Logo Preview -->
+        <div *ngIf="selectedIconFile && iconPreviewUrl" class="mb-3">
+          <div class="d-flex align-items-center gap-3">
+            <div
+              class="border rounded p-2 bg-light position-relative"
+              style="width: 120px; height: 120px"
+            >
+              <img
+                [lazyLoad]="iconPreviewUrl"
+                [defaultImage]="'/assets/defaultImages/brand_default.png'"
+                alt="Logo preview"
+                class="img-fluid"
+                style="max-width: 100%; max-height: 100%; object-fit: contain"
+              />
+              <button
+                type="button"
+                class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 rounded-circle"
+                (click)="removeSelectedIcon()"
+                style="width: 28px; height: 28px; padding: 0"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <div>
+              <p class="mb-0 fw-bold">{{ selectedIconFile.name }}</p>
+              <p class="mb-0 text-muted small">
+                {{ (selectedIconFile.size / 1024).toFixed(2) }} KB
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload Input -->
+        <div *ngIf="!iconPreviewUrl || !isEditMode">
+          <input
+            type="file"
+            id="iconInput"
+            class="form-control"
+            accept="image/jpeg,image/jpg,image/png,image/webp"
+            (change)="onIconSelected($event)"
+            [class.is-invalid]="
+              !selectedIconFile && !isEditMode && brandForm.submitted
+            "
+            #iconInput
+          />
+          <div class="form-text">
+            {{ "brandManagement.logoHint" | translate }}
+          </div>
+          <div
+            *ngIf="!selectedIconFile && !isEditMode && brandForm.submitted"
+            class="invalid-feedback d-block"
+          >
+            {{ "brandManagement.logoRequired" | translate }}
+          </div>
+        </div>
+
+        <!-- Change Logo Button (Edit Mode with existing logo) -->
+        <div
+          *ngIf="isEditMode && iconPreviewUrl && !selectedIconFile"
+          class="mt-2"
+        >
+          <input
+            type="file"
+            id="iconInput"
+            class="form-control d-none"
+            accept="image/jpeg,image/jpg,image/png,image/webp"
+            (change)="onIconSelected($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Category Selection -->
+      <div class="mb-4">
+        <label class="form-label fw-bold">
+          {{ "brandManagement.category" | translate }}
+          <span class="text-danger">*</span>
+        </label>
+        <select
+          [(ngModel)]="newBrand.categoryId"
+          name="categoryId"
+          class="form-select form-select-lg"
+          required
+          [class.is-invalid]="!newBrand.categoryId && brandForm.submitted"
+        >
+          <option value="">
+            {{ "brandManagement.selectCategory" | translate }}
+          </option>
+          <option *ngFor="let category of categories" [value]="category._id">
+            {{ category.name | translateField }}
+          </option>
+        </select>
+        <div
+          *ngIf="!newBrand.categoryId && brandForm.submitted"
+          class="invalid-feedback d-block"
+        >
+          {{ "brandManagement.categoryRequired" | translate }}
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="displayDialog = false"
+      >
+        <i class="bi bi-x-circle me-2"></i>
+        {{ "brandManagement.cancel" | translate }}
+      </button>
+      <button type="button" class="btn btn-primary" (click)="saveBrand()">
+        <i
+          class="bi"
+          [class.bi-check-circle]="!isEditMode"
+          [class.bi-arrow-repeat]="isEditMode"
+          class="me-2"
+        ></i>
+        {{
+          (isEditMode ? "brandManagement.update" : "brandManagement.create")
+            | translate
+        }}
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

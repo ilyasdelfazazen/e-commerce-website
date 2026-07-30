@@ -1,0 +1,72 @@
+<div class="panier-container">
+  <div class="panier-header">
+    <h1>{{'code_1044' | translate}}</h1>
+    <span class="item-count" *ngIf="cartItems.length > 0">{{ cartItems.length }} {{'code_1045' | translate }}</span>
+  </div>
+
+  <div class="empty-cart" *ngIf="cartItems.length === 0">
+    <div class="empty-icon">
+      <i class="bi bi-cart-x"></i>
+    </div>
+    <p>{{'code_1022' | translate}}</p>
+    <button routerLink="/produits/all" class="btn-primary">{{'code_1033' | translate}}</button>
+  </div>
+
+  <div class="cart-content" *ngIf="cartItems.length > 0">
+    <div class="cart-items">
+      <div class="cart-item" *ngFor="let item of cartItems">
+        <div class="item-image">
+          <img [lazyLoad]="apiUpload + item.product.images[0]"
+            [defaultImage]="'/assets/defaultImages/product_default.png'" [alt]="item.product.name">
+        </div>
+
+        <div class="item-details">
+          <h3>{{ item.product.name }}</h3>
+          <p class="price">{{ item.product.actualPrice }} {{'code_050' | translate}}</p>
+        </div>
+
+        <div class="item-actions">
+          <div class="quantity-controls">
+            <button (click)="decreaseQuantity(item.product._id, item.quantity)" class="btn-qty">
+              <i class="bi bi-dash"></i>
+            </button>
+            <input type="number" [value]="item.quantity"
+              (change)="updateQuantity(item.product._id, $any($event.target).value)" min="1">
+            <button (click)="increaseQuantity(item.product._id, item.quantity)" class="btn-qty">
+              <i class="bi bi-plus"></i>
+            </button>
+          </div>
+          <div class="item-total">
+            {{ item.product.actualPrice * item.quantity }} {{'code_050' | translate}}
+          </div>
+          <button (click)="removeItem(item.product._id)" class="btn-remove">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cart-summary">
+      <h2>{{'code_1077' | translate}}</h2>
+      <div class="summary-row">
+        <span>{{'code_1066' | translate}}</span>
+        <span>{{ totalPrice }} {{'code_050' | translate}}</span>
+      </div>
+      <div class="summary-row total">
+        <span>{{'code_1055' | translate}}</span>
+        <span>{{ totalPrice }} {{'code_050' | translate}}</span>
+      </div>
+
+      <div class="summary-actions">
+        <button (click)="checkoutWhatsApp()" class="btn-whatsapp">
+          <i class="bi bi-whatsapp"></i>
+          {{'code_004' | translate}}
+        </button>
+        <button routerLink="/produits/all" class="btn-outline">{{'code_110' | translate}}</button>
+        <button (click)="clearCart()" class="btn-text text-danger">
+          <i class="bi bi-trash"></i>
+          {{'code_1099' | translate}}</button>
+      </div>
+    </div>
+  </div>
+</div>

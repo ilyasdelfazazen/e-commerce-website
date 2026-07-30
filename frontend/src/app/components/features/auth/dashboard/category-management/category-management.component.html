@@ -1,0 +1,341 @@
+<div class="container-fluid p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{{ "categoryManagement.title" | translate }}</h2>
+    <button class="btn btn-primary" (click)="openCreateDialog()">
+      <i class="bi bi-plus-circle me-2"></i
+      >{{ "categoryManagement.createCategory" | translate }}
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th style="width: 5%">{{ "categoryManagement.icon" | translate }}</th>
+          <th style="width: 30%">
+            {{ "categoryManagement.categoryName" | translate }}
+          </th>
+          <th style="width: 15%">
+            {{ "categoryManagement.products" | translate }}
+          </th>
+          <th style="width: 15%">{{ "code_105" | translate }}</th>
+          <th class="text-end" style="width: 20%">
+            {{ "code_1050" | translate }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let category of categories">
+          <td>
+            <i class="bi {{ category.icon }} fs-4 text-primary"></i>
+          </td>
+          <td>
+            <strong>{{ category.name | translateField }}</strong>
+          </td>
+          <td>
+            <span class="badge bg-info text-dark">
+              {{ category.productCount || 0 }}
+              {{ "categoryManagement.items" | translate }}
+            </span>
+          </td>
+          <td>
+            <span
+              class="badge"
+              [class.bg-success]="category.isActive"
+              [class.bg-secondary]="!category.isActive"
+            >
+              <i
+                class="bi"
+                [class.bi-check-circle]="category.isActive"
+                [class.bi-x-circle]="!category.isActive"
+              ></i>
+              {{
+                (category.isActive
+                  ? "categoryManagement.active"
+                  : "categoryManagement.inactive"
+                ) | translate
+              }}
+            </span>
+          </td>
+          <td class="text-end">
+            <div class="btn-group" role="group">
+              <button
+                class="btn btn-sm btn-outline-primary"
+                (click)="openEditDialog(category)"
+                [title]="'categoryManagement.edit' | translate"
+              >
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <button
+                class="btn btn-sm btn-outline-danger"
+                (click)="deleteCategory(category._id)"
+                [title]="'categoryManagement.delete' | translate"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="categories.length === 0">
+          <td colspan="5" class="text-center text-muted py-4">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            {{ "categoryManagement.noCategories" | translate }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Create/Edit Dialog -->
+<p-dialog
+  [modal]="true"
+  [header]="
+    (isEditMode
+      ? 'categoryManagement.editCategory'
+      : 'categoryManagement.createCategory'
+    ) | translate
+  "
+  [draggable]="false"
+  [resizable]="false"
+  [(visible)]="displayDialog"
+  [style]="{ width: '700px' }"
+  styleClass="category-dialog"
+>
+  <div class="dialog-content">
+    <form #categoryForm="ngForm">
+      <!-- Multilingual Name Tabs -->
+      <div class="mb-4">
+        <label class="form-label fw-bold">
+          {{ "categoryManagement.categoryName" | translate }}
+          <span class="text-danger">*</span>
+        </label>
+
+        <p-tabView>
+          <p-tabPanel>
+            <ng-template pTemplate="header">
+              <i class="bi bi-translate me-2"></i>
+              {{ "categoryManagement.french" | translate }}
+              <span class="text-danger">*</span>
+            </ng-template>
+            <div class="pt-3">
+              <input
+                [(ngModel)]="newCategory.name.fr"
+                name="nameFr"
+                class="form-control form-control-lg"
+                type="text"
+                required
+                placeholder="Ordinateurs, Smartphones, Accessoires..."
+                [class.is-invalid]="
+                  !newCategory.name.fr && categoryForm.submitted
+                "
+              />
+              <div
+                *ngIf="!newCategory.name.fr && categoryForm.submitted"
+                class="invalid-feedback d-block"
+              >
+                {{ "categoryManagement.frenchRequired" | translate }}
+              </div>
+            </div>
+          </p-tabPanel>
+
+          <p-tabPanel>
+            <ng-template pTemplate="header">
+              <i class="bi bi-translate me-2"></i>
+              {{ "categoryManagement.english" | translate }}
+            </ng-template>
+            <div class="pt-3">
+              <input
+                [(ngModel)]="newCategory.name.en"
+                name="nameEn"
+                class="form-control form-control-lg"
+                type="text"
+                placeholder="Computers, Smartphones, Accessories..."
+              />
+              <small class="form-text text-muted">
+                {{ "categoryManagement.optional" | translate }}
+              </small>
+            </div>
+          </p-tabPanel>
+
+          <p-tabPanel>
+            <ng-template pTemplate="header">
+              <i class="bi bi-translate me-2"></i>
+              {{ "categoryManagement.arabic" | translate }}
+            </ng-template>
+            <div class="pt-3">
+              <input
+                [(ngModel)]="newCategory.name.ar"
+                name="nameAr"
+                class="form-control form-control-lg"
+                type="text"
+                placeholder="أجهزة الكمبيوتر، الهواتف الذكية، الملحقات..."
+              />
+              <small class="form-text text-muted">
+                {{ "categoryManagement.optional" | translate }}
+              </small>
+            </div>
+          </p-tabPanel>
+        </p-tabView>
+      </div>
+
+      <!-- Status Toggle -->
+      <div class="form-check form-switch mb-3">
+        <input
+          [(ngModel)]="newCategory.isActive"
+          name="isActive"
+          class="form-check-input"
+          type="checkbox"
+          id="isActive"
+          role="switch"
+          style="cursor: pointer"
+        />
+        <label class="form-check-label" for="isActive" style="cursor: pointer">
+          <strong>{{ "categoryManagement.active" | translate }}</strong>
+          <small class="text-muted d-block">
+            {{ "categoryManagement.activeHint" | translate }}
+          </small>
+        </label>
+      </div>
+      <!-- Icon Selection -->
+      <div class="mb-4">
+        <label class="form-label fw-bold">
+          {{ "categoryManagement.icon" | translate }}
+          <span class="text-danger">*</span>
+        </label>
+
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div
+            class="icon-preview border rounded p-3 bg-light"
+            style="min-width: 80px; text-align: center"
+          >
+            <i
+              class="bi {{
+                newCategory.icon || 'bi-question-circle'
+              }} fs-1 text-primary"
+            ></i>
+          </div>
+          <div class="flex-grow-1">
+            <input
+              [(ngModel)]="newCategory.icon"
+              name="icon"
+              class="form-control"
+              type="text"
+              required
+              placeholder="bi-laptop, bi-phone, bi-headphones..."
+              [class.is-invalid]="!newCategory.icon && categoryForm.submitted"
+            />
+            <div class="form-text">
+              {{ "categoryManagement.iconHint" | translate }}
+            </div>
+            <div
+              *ngIf="!newCategory.icon && categoryForm.submitted"
+              class="invalid-feedback d-block"
+            >
+              {{ "categoryManagement.iconRequired" | translate }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Icon Search and Selection Grid -->
+        <div class="border rounded p-3 bg-light">
+          <div class="mb-2">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="iconSearchQuery"
+                name="iconSearch"
+                (input)="searchIcons()"
+                placeholder="Search icons (e.g. laptop, phone, camera...)"
+              />
+              <button
+                class="btn btn-outline-secondary"
+                type="button"
+                (click)="clearIconSearch()"
+                *ngIf="iconSearchQuery"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <small class="text-muted d-block mb-2">
+            {{ filteredIconOptions.length }}
+            {{ "categoryManagement.iconCount" | translate }}
+            <span *ngIf="iconSearchQuery">
+              - {{ "categoryManagement.filteredBy" | translate }} "{{
+                iconSearchQuery
+              }}"</span
+            >
+          </small>
+          <small
+            >{{ "categoryManagement.moreIcons" | translate }}
+            <a href="https://icons.getbootstrap.com/" target="_blank"
+              >https://icons.getbootstrap.com/</a
+            ></small
+          >
+
+          <div
+            class="d-flex flex-wrap gap-2"
+            style="max-height: 200px; overflow-y: auto"
+          >
+            <button
+              type="button"
+              *ngFor="let icon of filteredIconOptions"
+              class="btn btn-sm btn-outline-secondary icon-option"
+              [class.active]="newCategory.icon === icon"
+              [class.btn-primary]="newCategory.icon === icon"
+              [class.text-white]="newCategory.icon === icon"
+              (click)="selectIcon(icon)"
+              [title]="icon"
+              style="width: 50px; height: 50px"
+            >
+              <i class="bi {{ icon }} fs-5"></i>
+            </button>
+          </div>
+
+          <div
+            *ngIf="filteredIconOptions.length === 0"
+            class="text-center text-muted py-3"
+          >
+            <i class="bi bi-emoji-frown fs-4 d-block mb-2"></i>
+            {{ "categoryManagement.noIconsFound" | translate }} "{{
+              iconSearchQuery
+            }}"
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="displayDialog = false"
+      >
+        <i class="bi bi-x-circle me-2"></i>
+        {{ "categoryManagement.cancel" | translate }}
+      </button>
+      <button type="button" class="btn btn-primary" (click)="saveCategory()">
+        <i
+          class="bi"
+          [class.bi-check-circle]="!isEditMode"
+          [class.bi-arrow-repeat]="isEditMode"
+          class="me-2"
+        ></i>
+        {{
+          (isEditMode
+            ? "categoryManagement.update"
+            : "categoryManagement.create"
+          ) | translate
+        }}
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

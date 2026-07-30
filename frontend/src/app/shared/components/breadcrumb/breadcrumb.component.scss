@@ -1,0 +1,78 @@
+.breadcrumb-outer {
+  background-color: var(--surface-color); // Light grey background as requested
+  border-bottom: 1px solid var(--border-color);
+  padding: var(--spacing-sm) 0;
+
+  .breadcrumb-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    scrollbar-width: none;
+  }
+
+  .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+
+    .breadcrumb-link {
+      display: flex;
+      align-items: center;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: var(--transition-fast);
+
+      &:hover {
+        color: var(--text-color);
+      }
+    }
+
+    .breadcrumb-current {
+      color: var(--text-color);
+      font-weight: var(--font-weight-bold);
+      display: flex;
+      align-items: center;
+    }
+
+    .home-icon {
+      font-size: 18px;
+    }
+
+    // Margin between separator and text
+    .separator {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin: 0 var(--spacing-md); // Adds margin on both sides of the chevron
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  // Mobile adjustments
+  @media (max-width: 768px) {
+    padding: var(--spacing-xs) 0;
+
+    .breadcrumb-item {
+      font-size: 0.75rem;
+      
+      .separator {
+        margin: 0 var(--spacing-sm); // Slightly smaller margin on mobile
+        font-size: 14px;
+      }
+      
+      .home-icon {
+        font-size: 16px;
+      }
+    }
+  }
+}

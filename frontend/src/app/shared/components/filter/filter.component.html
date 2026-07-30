@@ -1,0 +1,157 @@
+<div class="filter-container">
+  <!-- Sorts Section -->
+  <div class="filter-section" *ngIf="sorts.length">
+    <div class="filter-header" (click)="toggleSection('sorts')">
+      <h3>{{ 'code_104' | translate }}</h3>
+      <i class="bi" [ngClass]="sectionsExpanded.sorts ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+    </div>
+    <div class="filter-content" [class.expanded]="sectionsExpanded.sorts">
+      <div class="filter-options">
+        <label class="filter-option" *ngFor="let sort of sorts">
+          <input type="checkbox" [value]="sort._id" [checked]="selectedSortIds.includes(sort._id)"
+            (change)="onSortChange($event, sort._id)">
+          <span class="checkmark"></span>
+          <span class="ms-2 option-label">
+            <i [class]="'bi ' + sort?.icon"></i>
+            {{ sort.name | translateField }}
+          </span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brands Section -->
+  <div class="filter-section" *ngIf="brands.length">
+    <div class="filter-header" (click)="toggleSection('brands')">
+      <h3>{{ 'code_103' | translate }}</h3>
+      <i class="bi" [ngClass]="sectionsExpanded.brands ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+    </div>
+    <div class="filter-content" [class.expanded]="sectionsExpanded.brands">
+      <div class="filter-options">
+        <label class="filter-option" *ngFor="let brand of displayedBrands">
+          <input type="checkbox" [value]="brand._id" [checked]="selectedBrandIds.includes(brand._id)"
+            (change)="onBrandChange($event, brand._id)">
+          <span class="checkmark"></span>
+          <span class="ms-2 option-label">{{ brand.name | translateField }}</span>
+        </label>
+      </div>
+      <button *ngIf="brands && brands.length > initialBrandCount" class="show-more-btn" (click)="toggleShowAllBrands()">
+        {{ showAllBrands ? ('Hide' | translate) : ('More Brands' | translate) }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Price Range Section -->
+  <div class="filter-section">
+    <div class="filter-header" (click)="toggleSection('price')">
+      <h3>{{"code_1061" | translate | titlecase }}</h3>
+      <i class="bi" [ngClass]="sectionsExpanded.price ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+    </div>
+    <div class="filter-content" [class.expanded]="sectionsExpanded.price">
+      <div class="price-inputs">
+        <div class="price-input-group">
+          <label>{{'code_55' |translate |titlecase }}</label>
+          <div class="input-wrapper">
+            <!-- <span class="currency">{{ 'code_050' | translate }}</span> -->
+            <input type="number" [(ngModel)]="minPrice" (input)="onPriceChange()" [min]="0" [max]="maxPrice"
+              placeholder="0">
+          </div>
+        </div>
+        <span class="price-separator">—</span>
+        <div class="price-input-group">
+          <label>{{'code_56' |translate |titlecase }}</label>
+          <div class="input-wrapper">
+            <!-- <span class="currency">{{ 'code_050' | translate }}</span> -->
+            <input type="number" [(ngModel)]="maxPrice" (input)="onPriceChange()" [min]="minPrice"
+              [max]="priceRange.max" placeholder="20000">
+          </div>
+        </div>
+      </div>
+      <div class="price-range-slider">
+        <input type="range" [min]="priceRange.min" [max]="priceRange.max" [(ngModel)]="minPrice"
+          (input)="onPriceChange()" class="range-min" step="100">
+        <input type="range" [min]="priceRange.min" [max]="priceRange.max" [(ngModel)]="maxPrice"
+          (input)="onPriceChange()" class="range-max" step="100">
+      </div>
+      <div class="price-display">
+        {{ minPrice }} {{ 'code_050' | translate }} — {{ maxPrice }} {{ 'code_050' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Filters Button -->
+  <div class="filter-actions" *ngIf="hasActiveFilters()">
+    <button class="clear-btn" (click)="clearFilters()">
+      <i class="bi bi-x-circle"></i>
+      {{ 'code_122' | translate }}
+    </button>
+  </div>
+</div>
+
+<!-- Mobile Filter Chips -->
+<div class="mobile-filter-chips p-3">
+  <!-- Sort Chips -->
+  <div class="chip-group" *ngIf="sorts && sorts.length > 0">
+    <span class="chip-label">{{ 'code_104' | translate }}</span>
+    <button *ngFor="let sort of sorts" class="filter-chip" [class.active]="selectedSortIds.includes(sort._id)"
+      (click)="toggleSort(sort._id)">
+      <i [class]="'bi ' + sort?.icon"></i>
+      {{ sort.name | translateField }}
+    </button>
+  </div>
+
+  <!-- Brand Label and Chips -->
+  <div class="chip-group" *ngIf="brands && brands.length > 0">
+    <span class="chip-label">{{ 'code_103' | translate }}</span>
+    <button *ngFor="let brand of displayedBrands" class="filter-chip brand-chip"
+      [class.active]="selectedBrandIds.includes(brand._id)" (click)="toggleBrand(brand._id)">
+      {{ brand.name | translateField }}
+      <i class="bi bi-x" *ngIf="selectedBrandIds.includes(brand._id)"></i>
+    </button>
+    <button *ngIf="brands.length > initialBrandCount" class="show-more-chip" (click)="toggleShowAllBrands()">
+      {{ showAllBrands ? 'Less' : '+' + (brands.length - initialBrandCount) + ' More' }}
+    </button>
+  </div>
+
+  <!-- Price Range Interactive -->
+  <div class="chip-group price-range-group" style="display: block; width: 100%;">
+    <span class="chip-label" style="display: block; margin-bottom: 10px;">{{"code_1061" | translate | titlecase }}</span>
+
+    <div class="price-inputs">
+      <div class="price-input-group">
+        <label>{{'code_55' |translate |titlecase }}</label>
+        <div class="input-wrapper">
+          <input type="number" [(ngModel)]="minPrice" (input)="onPriceChange()" [min]="0" [max]="maxPrice"
+            placeholder="0">
+        </div>
+      </div>
+      <span class="price-separator">—</span>
+      <div class="price-input-group">
+        <label>{{'code_56' |translate |titlecase }}</label>
+        <div class="input-wrapper">
+          <input type="number" [(ngModel)]="maxPrice" (input)="onPriceChange()" [min]="minPrice" [max]="priceRange.max"
+            placeholder="20000">
+        </div>
+      </div>
+    </div>
+
+    <div class="price-range-slider">
+      <input type="range" [min]="priceRange.min" [max]="priceRange.max" [(ngModel)]="minPrice" (input)="onPriceChange()"
+        class="range-min" step="100">
+      <input type="range" [min]="priceRange.min" [max]="priceRange.max" [(ngModel)]="maxPrice" (input)="onPriceChange()"
+        class="range-max" step="100">
+    </div>
+
+    <div class="price-display">
+      {{ minPrice }} {{ 'code_050' | translate }} — {{ maxPrice }} {{ 'code_050' | translate }}
+    </div>
+  </div>
+
+  <!-- Clear Filters Button -->
+  <div class="chip-group" *ngIf="hasActiveFilters()">
+    <button class="clear-filters-chip" (click)="clearFilters()">
+      <i class="bi bi-x-circle"></i>
+      {{ 'code_122' | translate }}
+    </button>
+  </div>
+</div>

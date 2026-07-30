@@ -1,0 +1,48 @@
+<div class="login-wrapper">
+    <div class="login-container">
+        <div class="login-image">
+            <img src="assets/defaultImages/login.avif" alt="Login">
+            <div class="image-overlay">
+                <h2>{{'code_205' | translate | titlecase}}</h2>
+            </div>
+        </div>
+
+        <div class="login-form-section">
+            <div class="form-header">
+                <h2>{{'code_206' | translate | titlecase}}</h2>
+                <p class="text-secondary">{{"code_207" | translate}}</p>
+            </div>
+
+            <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+                {{ errorMessage | translate: errorParams }}
+            </div>
+
+            <form class="login-form">
+                <div class="form-group">
+                    <label for="username">{{"code_208" | translate }}</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-person"></i>
+                        <input [(ngModel)]="admin.username" name="username" type="text" id="username"
+                            [placeholder]="'code_209' | translate">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">{{'code_210' | translate }}</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock"></i>
+                        <input [(ngModel)]="admin.password" name="password" type="password" id="password"
+                            [placeholder]="'code_211' | translate ">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" (click)="login()" class="btn-login">
+                        <span>{{'code_212' | translate}}</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

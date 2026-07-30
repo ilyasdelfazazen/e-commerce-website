@@ -1,0 +1,114 @@
+// analytics-dashboard.component.scss
+.card {
+  border: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  
+  .card-header {
+    background-color: white;
+    border-bottom: 1px solid #e9ecef;
+    padding: 1rem 1.25rem;
+    
+    h5 {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #495057;
+    }
+  }
+}
+
+.chart-container {
+  position: relative;
+  height: 250px;
+}
+
+.chart-container-large {
+  position: relative;
+  height: 400px;
+}
+
+.table {
+  th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #e9ecef;
+  }
+  
+  td {
+    vertical-align: middle;
+    font-size: 0.875rem;
+  }
+}
+
+.btn-group .btn {
+  font-size: 0.875rem;
+}
+
+// Morocco map specific styles
+.chart-container-large {
+  canvas {
+    cursor: crosshair; // Show crosshair on map for better UX
+  }
+}
+
+// Enhanced table styling for location column
+.table {
+  td {
+    .text-muted.small {
+      display: block;
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+  }
+}
+
+// Info text styling
+.text-muted.small {
+  i {
+    margin-right: 4px;
+  }
+}
+// OpenLayers map container
+#moroccoMapContainer {
+  height: 500px;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+
+  // OpenLayers controls styling
+  .ol-zoom {
+    top: 10px;
+    left: auto;
+    right: 10px;
+  }
+
+  .ol-attribution {
+    font-size: 11px;
+  }
+}
+
+// Popup styling (if needed)
+.ol-popup {
+  &:before {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 10px solid white;
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  #moroccoMapContainer {
+    height: 400px;
+  }
+}

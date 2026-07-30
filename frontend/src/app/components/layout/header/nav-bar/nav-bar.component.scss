@@ -1,0 +1,91 @@
+.nav-bar {
+  background-color: var(--bg-color);
+  border-bottom: 1px solid var(--border-color);
+  width: 100%;
+  // position: sticky;
+  // top: 0;
+  // z-index: var(--z-index-sticky);
+  // Changed from sticky to relative because the HeaderWrapper handles the stickiness now
+  position: relative;
+  z-index: 5;
+
+  .nav-list {
+    display: flex;
+    align-items: center;
+    justify-content: center; // Centered by default
+    gap: var(--spacing-lg);
+    margin: 0;
+    padding: 0 var(--spacing-md);
+    list-style: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    scrollbar-width: none;
+
+    // "Safe center" ensures that if items overflow, they start from the left
+    @media (max-width: 992px) {
+      justify-content: safe center;
+    }
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+  }
+
+  .nav-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: var(--spacing-md) 0;
+    color: var(--text-secondary);
+    font-weight: var(--font-weight-normal);
+    font-size: 0.9rem; // Desktop size
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    transition: var(--transition-fast);
+
+    i,
+    .material-icons {
+      font-size: 20px; // Desktop icon size
+      transition: var(--transition-fast);
+      display: flex;
+      align-items: center;
+    }
+
+    &:hover {
+      color: var(--primary-color);
+    }
+
+    &.active {
+      color: var(--primary-color);
+      font-weight: var(--font-weight-bold);
+      border-bottom: 3px solid var(--primary-color);
+
+      i,
+      .material-icons {
+        color: var(--primary-color);
+        text-shadow: 0.3px 0 0 var(--primary-color),
+          -0.3px 0 0 var(--primary-color);
+      }
+    }
+
+    // --- MOBILE SPECIFIC REDUCTION ---
+    @media (max-width: 768px) {
+      gap: 5px; // Tighter gap for mobile
+      font-size: 0.75rem; // Reduced font size for mobile
+
+      i,
+      .material-icons {
+        font-size: 16px; // Reduced icon size for mobile
+      }
+    }
+  }
+}

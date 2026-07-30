@@ -1,0 +1,138 @@
+<header class="header-wrapper">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="momayaz-container mx-auto">
+      <div class="flex justify-between items-center py-2">
+        <!-- Left Side - Contact Info -->
+        <div class="flex items-center gap-3 text-xs">
+  
+          <div 
+            class="flex items-center gap-1.5 cursor-pointer md:cursor-default" 
+            *ngIf="website?.store_address"
+            (click)="scrollToFooter($event)"
+          >
+            <i class="bi bi-geo-alt-fill text-sm"></i>
+            <span class="hidden md:inline">{{ website?.store_address }}</span>
+          </div>
+        
+          <div class="flex items-center gap-1.5">
+            <i 
+              class="bi bi-telephone-fill text-sm cursor-pointer" 
+              (click)="scrollToFooter($event)"
+            ></i>
+            
+            <a
+              [href]="'tel:' + website?.telephone_website"
+              class="hover:underline hidden md:inline"
+            >
+              <span>{{ website?.telephone_website }}</span>
+            </a>
+          </div>
+          
+        </div>
+
+        <!-- Right Side - Language & Social -->
+        <div class="flex items-center gap-3 text-xs">
+          <!-- Language Selector -->
+          <div class="flex items-center gap-2">
+            <select
+              class="lang-select"
+              [(ngModel)]="selectedLang"
+              (change)="onLangChange($event)"
+            >
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="ar">العربية</option>
+            </select>
+          </div>
+
+          <!-- Social Links -->
+          <div class="flex items-center gap-2">
+            <a
+              *ngIf="website?.telephone_website"
+              [href]="'https://wa.me/' + website?.telephone_website"
+              target="_blank"
+              class="social-icon"
+              aria-label="WhatsApp"
+            >
+              <i class="bi bi-whatsapp"></i>
+            </a>
+            <a
+              *ngIf="website?.facebook_link"
+              [href]="website?.facebook_link"
+              target="_blank"
+              class="social-icon"
+              aria-label="Facebook"
+            >
+              <i class="bi bi-facebook"></i>
+            </a>
+            <a
+              *ngIf="website?.instagram_link"
+              [href]="website?.instagram_link"
+              target="_blank"
+              class="social-icon"
+              aria-label="Instagram"
+            >
+              <i class="bi bi-instagram"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <div class="main-header">
+    <div class="momayaz-container mx-auto">
+      <div class="flex items-center justify-between py-1 gap-2 md:gap-4">
+        <!-- Logo -->
+        <a href="/" class="logo-container flex-shrink-0">
+          <img
+            [lazyLoad]="apiUpload + website.logo_website"
+            alt="Logo"
+            [defaultImage]="'/assets/defaultImages/default.png'"
+            class="logo-img"
+          />
+          <span class="logo-text hidden md:inline">
+            {{ website.name_website }}
+          </span>
+        </a>
+
+        <!-- Search Bar - All screens -->
+        <div class="flex-1 search-container-wrapper">
+          <app-search></app-search>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <!-- Cart Button -->
+          <button class="action-btn" routerLink="/panier">
+            <span class="material-icons">shopping_cart</span>
+            <span class="btn-label hidden lg:inline">{{
+              "Panier" | translate
+            }}</span>
+            <span *ngIf="cartCount > 0" class="badge">
+              {{ cartCount }}
+            </span>
+          </button>
+
+          <!-- Account Button -->
+          <button
+            class="action-btn"
+            [routerLink]="_auth.isLoggedIn() ? '/dashboard' : '/login'"
+          >
+            <span class="material-icons"> person </span>
+            <span class="btn-label hidden lg:inline">
+              {{ "code_003" | translate }}
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <div class="nav-bar">
+    <app-nav-bar></app-nav-bar>
+  </div>
+</header>

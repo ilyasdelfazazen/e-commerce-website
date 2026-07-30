@@ -1,0 +1,44 @@
+<div class="border h-100 product-card" *ngIf="product">
+    <!-- Discount Badge -->
+    <div class="discount-badge" *ngIf="hasDiscount">
+        -{{ discountPercentage }}%
+    </div>
+
+    <!-- Product Image -->
+    <div class="product-image-wrapper">
+        <img [lazyLoad]="apiUpload + product.images[0]" [defaultImage]="'/assets/defaultImages/product_default.png'"
+            [alt]="product.name" class="product-image" />
+    </div>
+
+    <!-- Product Info -->
+    <div class="product-info">
+        <h3 class="product-name">{{ product.name }}</h3>
+    </div>
+
+    <!-- Price Section - Always at bottom -->
+    <div class="price-section">
+        <div class="price-wrapper">
+            <span class="original-price" *ngIf="hasDiscount">
+                {{ product.originalPrice }}.00 {{ 'code_050' | translate}}
+            </span>
+            <span class="current-price">
+                {{ product.actualPrice || product.originalPrice }}.00 {{ 'code_050' | translate}}
+            </span>
+        </div>
+
+        <!-- Add to Cart Button -->
+        <button class="add-to-cart-btn" (click)="onAddToCart()" [disabled]="product.stock === 0"
+            aria-label="Add to cart">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Click overlay for viewing details -->
+    <div class="card-overlay" [routerLink]="['/produit/', product.categoryId?.name?.fr || 'product', product._id]">
+    </div>
+</div>

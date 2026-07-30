@@ -1,0 +1,370 @@
+<div class="container-fluid p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{{ "sortManagement.title" | translate }}</h2>
+    <button class="btn btn-primary" (click)="openCreateDialog()">
+      <i class="bi bi-plus-circle me-2"></i
+      >{{ "sortManagement.createSort" | translate }}
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th style="width: 5%">{{ "sortManagement.icon" | translate }}</th>
+          <th style="width: 25%">
+            {{ "sortManagement.sortName" | translate }}
+          </th>
+          <th style="width: 20%">
+            {{ "sortManagement.category" | translate }}
+          </th>
+          <th style="width: 15%">
+            {{ "sortManagement.products" | translate }}
+          </th>
+          <th style="width: 15%">{{ "code_105" | translate }}</th>
+          <th class="text-end" style="width: 20%">
+            {{ "code_1050" | translate }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let sort of sorts">
+          <td>
+            <i
+              *ngIf="sort.icon"
+              class="bi {{ sort.icon }} fs-4 text-primary"
+            ></i>
+            <i *ngIf="!sort.icon" class="bi bi-dash-circle fs-4 text-muted"></i>
+          </td>
+          <td>
+            <strong>{{ sort.name | translateField }}</strong>
+          </td>
+          <td>
+            <span class="badge bg-secondary">
+              <i class="bi bi-folder me-1"></i>
+              {{ getCategoryName(sort.categoryId) | translateField}}
+            </span>
+          </td>
+          <td>
+            <span class="badge bg-info text-dark">
+              {{ sort.productCount || 0 }}
+              {{ "sortManagement.items" | translate }}
+            </span>
+          </td>
+          <td>
+            <span
+              class="badge"
+              [class.bg-success]="sort.isActive"
+              [class.bg-secondary]="!sort.isActive"
+            >
+              <i
+                class="bi"
+                [class.bi-check-circle]="sort.isActive"
+                [class.bi-x-circle]="!sort.isActive"
+              ></i>
+              {{
+                (sort.isActive
+                  ? "sortManagement.active"
+                  : "sortManagement.inactive"
+                ) | translate
+              }}
+            </span>
+          </td>
+          <td class="text-end">
+            <div class="btn-group" role="group">
+              <button
+                class="btn btn-sm btn-outline-primary"
+                (click)="openEditDialog(sort)"
+                [title]="'sortManagement.edit' | translate"
+              >
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <button
+                class="btn btn-sm btn-outline-danger"
+                (click)="deleteSort(sort._id)"
+                [title]="'sortManagement.delete' | translate"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="sorts.length === 0">
+          <td colspan="6" class="text-center text-muted py-4">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            {{ "sortManagement.noSorts" | translate }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Create/Edit Dialog -->
+<p-dialog
+  [modal]="true"
+  [header]="
+    (isEditMode ? 'sortManagement.editSort' : 'sortManagement.createSort')
+      | translate
+  "
+  [draggable]="false"
+  [resizable]="false"
+  [(visible)]="displayDialog"
+  [style]="{ width: '700px' }"
+  styleClass="sort-dialog"
+>
+  <div class="dialog-content">
+    <form #sortForm="ngForm">
+      <!-- Multilingual Name Tabs -->
+      <div class="mb-4">
+        <label class="form-label fw-bold">
+          {{ "sortManagement.sortName" | translate }}
+          <span class="text-danger">*</span>
+        </label>
+
+        <p-tabView>
+          <p-tabPanel>
+            <ng-template pTemplate="header">
+              <i class="bi bi-translate me-2"></i>
+              {{ "sortManagement.french" | translate }}
+              <span class="text-danger">*</span>
+            </ng-template>
+            <div class="pt-3">
+              <input
+                [(ngModel)]="newSort.name.fr"
+                name="nameFr"
+                class="form-control form-control-lg"
+                type="text"
+                required
+                placeholder="Intel Core i7, AMD Ryzen 5, NVIDIA RTX..."
+                [class.is-invalid]="!newSort.name.fr && sortForm.submitted"
+              />
+              <div
+                *ngIf="!newSort.name.fr && sortForm.submitted"
+                class="invalid-feedback d-block"
+              >
+                {{ "sortManagement.frenchRequired" | translate }}
+              </div>
+            </div>
+          </p-tabPanel>
+
+          <p-tabPanel>
+            <ng-template pTemplate="header">
+              <i class="bi bi-translate me-2"></i>
+              {{ "sortManagement.english" | translate }}
+            </ng-template>
+            <div class="pt-3">
+              <input
+                [(ngModel)]="newSort.name.en"
+                name="nameEn"
+                class="form-control form-control-lg"
+                type="text"
+                placeholder="Intel Core i7, AMD Ryzen 5, NVIDIA RTX..."
+              />
+              <small class="form-text text-muted">
+                {{ "sortManagement.optional" | translate }}
+              </small>
+            </div>
+          </p-tabPanel>
+
+          <p-tabPanel>
+            <ng-template pTemplate="header">
+              <i class="bi bi-translate me-2"></i>
+              {{ "sortManagement.arabic" | translate }}
+            </ng-template>
+            <div class="pt-3">
+              <input
+                [(ngModel)]="newSort.name.ar"
+                name="nameAr"
+                class="form-control form-control-lg"
+                type="text"
+                placeholder="إنتل كور i7، AMD Ryzen 5، NVIDIA RTX..."
+              />
+              <small class="form-text text-muted">
+                {{ "sortManagement.optional" | translate }}
+              </small>
+            </div>
+          </p-tabPanel>
+        </p-tabView>
+      </div>
+
+      <!-- Status Toggle -->
+      <div class="form-check form-switch mb-3">
+        <input
+          [(ngModel)]="newSort.isActive"
+          name="isActive"
+          class="form-check-input"
+          type="checkbox"
+          id="isActive"
+          role="switch"
+          style="cursor: pointer"
+        />
+        <label class="form-check-label" for="isActive" style="cursor: pointer">
+          <strong>{{ "sortManagement.active" | translate }}</strong>
+          <small class="text-muted d-block">
+            {{ "sortManagement.activeHint" | translate }}
+          </small>
+        </label>
+      </div>
+      <!-- Category Selection -->
+      <div class="mb-4">
+        <label class="form-label fw-bold">
+          {{ "sortManagement.category" | translate }}
+          <span class="text-danger">*</span>
+        </label>
+        <select
+          [(ngModel)]="newSort.categoryId"
+          name="categoryId"
+          class="form-select form-select-lg"
+          required
+          [class.is-invalid]="!newSort.categoryId && sortForm.submitted"
+        >
+          <option value="">
+            {{ "sortManagement.selectCategory" | translate }}
+          </option>
+          <option *ngFor="let category of categories" [value]="category._id">
+            {{ category.name | translateField }}
+          </option>
+        </select>
+        <div
+          *ngIf="!newSort.categoryId && sortForm.submitted"
+          class="invalid-feedback d-block"
+        >
+          {{ "sortManagement.categoryRequired" | translate }}
+        </div>
+      </div>
+
+      <!-- Icon Selection (Optional) -->
+      <div class="mb-4">
+        <label class="form-label fw-bold">
+          {{ "sortManagement.icon" | translate }}
+          <small class="text-muted"
+            >({{ "sortManagement.optional" | translate }})</small
+          >
+        </label>
+
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div
+            class="icon-preview border rounded p-3 bg-light"
+            style="min-width: 80px; text-align: center"
+          >
+            <i
+              class="bi {{
+                newSort.icon || 'bi-question-circle'
+              }} fs-1 text-primary"
+            ></i>
+          </div>
+          <div class="flex-grow-1">
+            <input
+              [(ngModel)]="newSort.icon"
+              name="icon"
+              class="form-control"
+              type="text"
+              placeholder="bi-cpu, bi-memory, bi-gpu-card..."
+            />
+            <div class="form-text">
+              {{ "sortManagement.iconHint" | translate }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Icon Search and Selection Grid -->
+        <div class="border rounded p-3 bg-light">
+          <div class="mb-2">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="iconSearchQuery"
+                name="iconSearch"
+                (input)="searchIcons()"
+                placeholder="Search icons (e.g. cpu, memory, display...)"
+              />
+              <button
+                class="btn btn-outline-secondary"
+                type="button"
+                (click)="clearIconSearch()"
+                *ngIf="iconSearchQuery"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <small class="text-muted d-block mb-2">
+            {{ filteredIconOptions.length }}
+            {{ "sortManagement.iconCount" | translate }}
+            <span *ngIf="iconSearchQuery">
+              - {{ "sortManagement.filteredBy" | translate }} "{{
+                iconSearchQuery
+              }}"</span
+            >
+          </small>
+          <small
+            >{{ "sortManagement.moreIcons" | translate }}
+            <a href="https://icons.getbootstrap.com/" target="_blank"
+              >https://icons.getbootstrap.com/</a
+            ></small
+          >
+
+          <div
+            class="d-flex flex-wrap gap-2"
+            style="max-height: 200px; overflow-y: auto"
+          >
+            <button
+              type="button"
+              *ngFor="let icon of filteredIconOptions"
+              class="btn btn-sm btn-outline-secondary icon-option"
+              [class.active]="newSort.icon === icon"
+              [class.btn-primary]="newSort.icon === icon"
+              [class.text-white]="newSort.icon === icon"
+              (click)="selectIcon(icon)"
+              [title]="icon"
+              style="width: 50px; height: 50px"
+            >
+              <i class="bi {{ icon }} fs-5"></i>
+            </button>
+          </div>
+
+          <div
+            *ngIf="filteredIconOptions.length === 0"
+            class="text-center text-muted py-3"
+          >
+            <i class="bi bi-emoji-frown fs-4 d-block mb-2"></i>
+            {{ "sortManagement.noIconsFound" | translate }} "{{
+              iconSearchQuery
+            }}"
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="displayDialog = false"
+      >
+        <i class="bi bi-x-circle me-2"></i>
+        {{ "sortManagement.cancel" | translate }}
+      </button>
+      <button type="button" class="btn btn-primary" (click)="saveSort()">
+        <i
+          class="bi"
+          [class.bi-check-circle]="!isEditMode"
+          [class.bi-arrow-repeat]="isEditMode"
+          class="me-2"
+        ></i>
+        {{
+          (isEditMode ? "sortManagement.update" : "sortManagement.create")
+            | translate
+        }}
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

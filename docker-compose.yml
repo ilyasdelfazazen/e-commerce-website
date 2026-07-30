@@ -1,0 +1,55 @@
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MONGODB_URI=mongodb://mongo:27017/${MONGO_DB_NAME:-MOMAYAZ_DATABASE}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRE=${JWT_EXPIRE:-30d}
+      - DEFAULT_ADMIN_USERNAME=${DEFAULT_ADMIN_USERNAME}
+      - DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+    # Not exposed to the host/internet directly. Put a reverse proxy
+    # (nginx / Caddy / Traefik) in front of this on the host and have it
+    # forward to the container's internal network address, or uncomment
+    # the loopback-only binding below for local debugging.
+    # ports:
+    #   - "127.0.0.1:3000:3000"
+    expose:
+      - "3000"
+    depends_on:
+      - mongo
+    networks:
+      - app-network
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  mongo:
+    image: mongo:latest
+    restart: unless-stopped
+    # Database is internal-only — no host port mapping. Use
+    # `docker compose exec mongo mongosh` for local access if needed.
+    expose:
+      - "27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mongo-data:

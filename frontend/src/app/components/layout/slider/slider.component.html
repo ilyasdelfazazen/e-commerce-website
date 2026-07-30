@@ -1,0 +1,34 @@
+<div class="slider-container" [class.mobile]="isMobile" dir="ltr">
+  <div class="slider-wrapper" *ngIf="filteredSlides.length > 0">
+    <div class="slides" [style.transform]="'translateX(-' + currentIndex * 100 + '%)'">
+      <div class="slide" *ngFor="let slide of filteredSlides">
+        <img [lazyLoad]="apiUpload + slide.image" [defaultImage]="'/assets/defaultImages/default.png'"
+          [alt]="slide.alt || 'Slider image'" [class.loaded]="imageLoaded">
+      </div>
+    </div>
+
+    <!-- Navigation Arrows -->
+    <button class="nav-btn prev" (click)="prevSlide()" *ngIf="filteredSlides.length > 1" aria-label="Previous slide">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <button class="nav-btn next" (click)="nextSlide()" *ngIf="filteredSlides.length > 1" aria-label="Next slide">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
+    <!-- Dots Indicator -->
+    <div class="dots" *ngIf="filteredSlides.length > 1">
+      <button *ngFor="let slide of filteredSlides; let i = index" class="dot" [class.active]="i === currentIndex"
+        (click)="goToSlide(i)" [attr.aria-label]="'Go to slide ' + (i + 1)">
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading" *ngIf="!slides || filteredSlides.length === 0">
+    <div class="spinner"></div>
+  </div>
+</div>

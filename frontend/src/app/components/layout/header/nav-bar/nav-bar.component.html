@@ -1,0 +1,33 @@
+<nav class="nav-bar">
+  <div class="momayaz-container">
+    <ul class="nav-list list-unstyled">
+      <li class="nav-item">
+        <button
+          type="button"
+          routerLink="/acceuil"
+          class="nav-link"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <span class="material-icons">home</span>
+          <span class="link-text">{{'Accueil' | translate}}</span>
+        </button>
+      </li>
+
+      <ng-container *ngIf="activatedCategories">
+        <li class="nav-item" *ngFor="let category of activatedCategories">
+          <button
+            type="button"
+            [routerLink]="'/produits/' + category.name.fr"
+            class="nav-link"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: false }"
+          >
+            <i [class]="category.icon"></i>
+            <span class="link-text">{{ category.name | translateField | titlecase }}</span>
+          </button>
+        </li>
+      </ng-container>
+    </ul>
+  </div>
+</nav>

@@ -1,0 +1,126 @@
+<div class="container-fluid">
+  <div class="row min-vh-100">
+    <!-- Sidebar -->
+    <div class="col-lg-3 col-md-4 bg-light border-end p-0">
+      <div class="d-flex flex-column h-100">
+        <!-- Sidebar Header -->
+        <div class="p-4 border-bottom bg-white">
+          <h5 class="mb-0 fw-bold text-primary">
+            <i class="bi bi-speedometer2 me-2"></i>
+            {{ 'sidebar.dashboard' | translate }}
+          </h5>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="flex-grow-1 p-3">
+          <ul class="list-unstyled">
+            <li class="mb-2">
+              <a 
+                routerLink="acceuil" 
+                routerLinkActive="active-link"
+                class="nav-link d-flex align-items-center p-3 rounded">
+                <i class="bi bi-house-door me-3 fs-5"></i>
+                <span>{{ 'sidebar.home' | translate }}</span>
+              </a>
+            </li>
+            
+            <li class="mb-2">
+              <a 
+                routerLink="general" 
+                routerLinkActive="active-link"
+                class="nav-link d-flex align-items-center p-3 rounded">
+                <i class="bi bi-gear me-3 fs-5"></i>
+                <span>{{ 'sidebar.generalManagement' | translate }}</span>
+              </a>
+            </li>
+            
+            <li class="mb-2">
+              <a 
+                routerLink="product-management" 
+                routerLinkActive="active-link"
+                class="nav-link d-flex align-items-center p-3 rounded">
+                <i class="bi bi-box-seam me-3 fs-5"></i>
+                <span>{{ 'sidebar.productManagement' | translate }}</span>
+              </a>
+            </li>
+            
+            <!-- <li class="mb-2">
+              <a 
+                routerLink="offer-management" 
+                routerLinkActive="active-link"
+                class="nav-link d-flex align-items-center p-3 rounded">
+                <i class="bi bi-tag me-3 fs-5"></i>
+                <span>{{ 'sidebar.offerManagement' | translate }}</span>
+              </a>
+            </li> -->
+            
+            <li class="mb-2">
+              <a 
+                routerLink="category-management" 
+                routerLinkActive="active-link"
+                class="nav-link d-flex align-items-center p-3 rounded">
+                <i class="bi bi-folder me-3 fs-5"></i>
+                <span>{{ 'sidebar.categoryManagement' | translate }}</span>
+              </a>
+            </li>
+            
+            <li class="mb-2">
+              <a 
+                routerLink="brand-management" 
+                routerLinkActive="active-link"
+                class="nav-link d-flex align-items-center p-3 rounded">
+                <i class="bi bi-award me-3 fs-5"></i>
+                <span>{{ 'sidebar.brandManagement' | translate }}</span>
+              </a>
+            </li>
+            
+            <li class="mb-2">
+              <a 
+                routerLink="sort-management" 
+                routerLinkActive="active-link"
+                class="nav-link d-flex align-items-center p-3 rounded">
+                <i class="bi bi-filter me-3 fs-5"></i>
+                <span>{{ 'sidebar.sortManagement' | translate }}</span>
+              </a>
+            </li>
+
+            <li class="mb-2">
+              <a 
+                routerLink="member-management" 
+                routerLinkActive="active-link"
+                class="nav-link d-flex align-items-center p-3 rounded">
+                <i class="bi bi-people me-3 fs-5"></i>
+                <span>{{ 'sidebar.memberManagement' | translate }}</span>
+              </a>
+            </li>
+
+            <li class="mb-2">
+              <a 
+                routerLink="profil-management" 
+                routerLinkActive="active-link"
+                class="nav-link d-flex align-items-center p-3 rounded">
+                <i class="bi bi-person-circle me-3 fs-5"></i>
+                <span>{{ 'sidebar.profileManagement' | translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Logout Button -->
+        <div class="p-3 border-top">
+          <button 
+            (click)="auth.logOut()" 
+            class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center">
+            <i class="bi bi-box-arrow-right me-2"></i>
+            {{ 'sidebar.logout' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="col-lg-9 col-md-8 p-4">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

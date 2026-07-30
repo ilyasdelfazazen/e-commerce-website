@@ -1,0 +1,573 @@
+<div *ngIf="product">
+  <mat-stepper [linear]="false">
+    <!-- Step 1: Basic Information -->
+    <mat-step [label]="'productManagement.basicInfo' | translate">
+      <div class="p-4">
+        <div class="row">
+          <!-- Product Name -->
+          <div class="col-12 mb-3">
+            <label for="productName" class="form-label fw-bold">
+              {{ 'productManagement.productName' | translate }} <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" id="productName" [(ngModel)]="product.name"
+              [placeholder]="'productManagement.namePlaceholder' | translate" required />
+          </div>
+
+          <!-- Category -->
+          <div class="col-12 col-md-6 mb-3">
+            <label for="category" class="form-label fw-bold">
+              {{ 'code_102' | translate }} <span class="text-danger">*</span>
+            </label>
+            <select class="form-select" id="category" [(ngModel)]="product.categoryId._id" required>
+              <option value="">{{ 'productManagement.selectCategory' | translate }}</option>
+              <option *ngFor="let category of allCategories; trackBy: trackById" [value]="category._id">
+                {{ category.name | translateField }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Brand -->
+          <div class="col-12 col-md-6 mb-3">
+            <label for="brand" class="form-label fw-bold">
+              {{ 'code_103' | translate }} <span class="text-danger">*</span>
+            </label>
+            <select class="form-select" id="brand" [(ngModel)]="product.brandId._id" required>
+              <option value="">{{ 'productManagement.selectBrand' | translate }}</option>
+              <option *ngFor="let brand of allBrands; trackBy: trackById" [value]="brand._id">
+                {{ brand.name }} - {{brand.categoryId.name.fr}}
+              </option>
+            </select>
+          </div>
+
+          <!-- Sort (Optional) -->
+          <div class="col-12 col-md-6 mb-3">
+            <label for="sort" class="form-label fw-bold">
+              {{ 'code_104' | translate }}
+              <small class="text-muted">({{ 'productManagement.optional' | translate }})</small>
+            </label>
+            <select class="form-select" id="sort" [(ngModel)]="selectedSortId" (ngModelChange)="onSortChange($event)">
+              <option [value]="null">{{ 'productManagement.selectSort' | translate }}</option>
+              <option *ngFor="let sort of allSorts; trackBy: trackById" [value]="sort._id">
+                {{ sort.name | translateField }} - {{sort.categoryId.name.fr}}
+              </option>
+            </select>
+          </div>
+
+          <!-- Active Status -->
+          <div class="col-12 col-md-6 mb-3">
+            <label class="form-label fw-bold">{{ 'code_105' | translate }}</label>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="isActive" [(ngModel)]="product.isActive" />
+              <label class="form-check-label" for="isActive">
+                {{ product.isActive ? ('productManagement.active' | translate) : ('productManagement.inactive' |
+                translate) }}
+              </label>
+            </div>
+          </div>
+
+          <!-- Product Status : New , Used (Multi-language with p-tabView like Description)  -->
+          <div class="col-12 mb-3">
+            <label class="form-label fw-bold">
+              {{ 'code_600' | translate }} <span class="text-danger">*</span>
+            </label>
+            <p-tabView>
+              <p-tabPanel>
+                <ng-template pTemplate="header">
+                  <i class="bi bi-translate me-2"></i>
+                  {{ "productManagement.french" | translate }}
+                  <span class="text-danger">*</span>
+                </ng-template>
+                <input type="text" class="form-control" [(ngModel)]="product.etat.fr"
+                  placeholder="Neuf, Occasion, Reconditionné..." required />
+              </p-tabPanel>
+              <p-tabPanel>
+                <ng-template pTemplate="header">
+                  <i class="bi bi-translate me-2"></i>
+                  {{ "productManagement.english" | translate }}
+                </ng-template>
+                <input type="text" class="form-control" [(ngModel)]="product.etat.en"
+                  placeholder="New, Used, Refurbished..." />
+              </p-tabPanel>
+              <p-tabPanel>
+                <ng-template pTemplate="header">
+                  <i class="bi bi-translate me-2"></i>
+                  {{ "productManagement.arabic" | translate }}
+                </ng-template>
+                <input type="text" class="form-control" [(ngModel)]="product.etat.ar"
+                  placeholder="جديد، مستعمل، مجدد..." />
+              </p-tabPanel>
+            </p-tabView>
+          </div>
+          <!-- Description (Multi-language with p-tabView) -->
+          <div class="col-12 mb-3">
+            <label class="form-label fw-bold">
+              {{ 'code_400' | translate }} <span class="text-danger">*</span>
+            </label>
+            <p-tabView>
+              <p-tabPanel>
+                <ng-template pTemplate="header">
+                  <i class="bi bi-translate me-2"></i>
+                  {{ "productManagement.french" | translate }}
+                  <span class="text-danger">*</span>
+                </ng-template>
+                <textarea class="form-control" rows="3" [(ngModel)]="product.description.fr"
+                  [placeholder]="'productManagement.descriptionPlaceholder' | translate" required></textarea>
+              </p-tabPanel>
+              <p-tabPanel>
+                <ng-template pTemplate="header">
+                  <i class="bi bi-translate me-2"></i>
+                  {{ "productManagement.english" | translate }}
+                </ng-template>
+                <textarea class="form-control" rows="3" [(ngModel)]="product.description.en"
+                  [placeholder]="'productManagement.descriptionPlaceholder' | translate"></textarea>
+              </p-tabPanel>
+              <p-tabPanel>
+                <ng-template pTemplate="header">
+                  <i class="bi bi-translate me-2"></i>
+                  {{ "productManagement.arabic" | translate }}
+                </ng-template>
+
+                <textarea class="form-control" rows="3" [(ngModel)]="product.description.ar"
+                  [placeholder]="'productManagement.descriptionPlaceholder' | translate"></textarea>
+              </p-tabPanel>
+            </p-tabView>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-4">
+          <button class="btn btn-primary" mat-button matStepperNext>
+            {{ 'productManagement.next' | translate }}
+            <i class="bi bi-arrow-right ms-2"></i>
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+    <!-- Step 2: Pricing & Stock -->
+    <mat-step [label]="'productManagement.pricingStock' | translate">
+      <div class="p-4">
+        <div class="row">
+          <!-- Original Price -->
+          <div class="col-12 col-md-6 mb-3">
+            <label for="originalPrice" class="form-label fw-bold">
+              {{ 'code_106' | translate }} <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="originalPrice" [(ngModel)]="product.originalPrice" min="0"
+                step="0.01" required />
+              <span class="input-group-text">DH</span>
+            </div>
+          </div>
+
+          <!-- Actual Price -->
+          <div class="col-12 col-md-6 mb-3">
+            <label for="actualPrice" class="form-label fw-bold">
+              {{ 'code_107' | translate }}
+              <small class="text-muted">({{ 'productManagement.optional' | translate }})</small>
+            </label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="actualPrice" [(ngModel)]="product.actualPrice" min="0"
+                step="0.01" />
+              <span class="input-group-text">DH</span>
+            </div>
+            <small class="text-muted">
+              {{ 'productManagement.actualPriceHint' | translate }}
+            </small>
+          </div>
+
+          <!-- Stock -->
+          <div class="col-12 col-md-6 mb-3">
+            <label for="stock" class="form-label fw-bold">
+              {{ 'code_108' | translate }} <span class="text-danger">*</span>
+            </label>
+            <input type="number" class="form-control" id="stock" [(ngModel)]="product.stock" min="0" required />
+          </div>
+
+          <!-- Warranty -->
+          <div class="col-12 col-md-6 mb-3">
+            <label for="warranty" class="form-label fw-bold">
+              {{ 'code_109' | translate }}
+            </label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="warranty" [(ngModel)]="product.warranty" min="0" />
+              <span class="input-group-text">{{ 'productManagement.months' | translate }}</span>
+            </div>
+          </div>
+
+          <!-- Discount Badge (if applicable) -->
+          <div class="col-12" *ngIf="product.actualPrice && product.actualPrice < product.originalPrice">
+            <div class="alert alert-success">
+              <i class="bi bi-tag-fill me-2"></i>
+              <strong>{{ 'productManagement.discountApplied' | translate }}:</strong>
+              {{ ((product.originalPrice - product.actualPrice) / product.originalPrice * 100).toFixed(0) }}%
+              ({{ product.originalPrice - product.actualPrice }} DH {{ 'productManagement.off' | translate }})
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+          <button class="btn btn-secondary" mat-button matStepperPrevious>
+            <i class="bi bi-arrow-left me-2"></i>
+            {{ 'productManagement.back' | translate }}
+          </button>
+          <button class="btn btn-primary" mat-button matStepperNext>
+            {{ 'productManagement.next' | translate }}
+            <i class="bi bi-arrow-right ms-2"></i>
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+    <!-- Step 3: Images -->
+    <mat-step [label]="'productManagement.images' | translate">
+      <div class="p-4">
+        <!-- Main Image -->
+        <div class="mb-4">
+          <label class="form-label fw-bold">
+            {{ 'productManagement.mainImage' | translate }}
+            <span class="text-danger" *ngIf="!isEditMode">*</span>
+          </label>
+          <div class="card">
+            <div class="card-body">
+              <div class="row align-items-center">
+                <div class="col-12 col-md-4 mb-3 mb-md-0">
+                  <div class="border rounded p-2 text-center bg-light position-relative" style="height: 200px;">
+                    <!-- Preview of newly selected image -->
+                    <img *ngIf="previewMainImg" [lazyLoad]="previewMainImg"
+                      [defaultImage]="'/assets/defaultImages/default.png'" class="img-fluid rounded"
+                      style="max-height: 180px; object-fit: contain;" />
+                    <!-- Existing uploaded image -->
+                    <img *ngIf="!previewMainImg && isEditMode && product.images && product.images[0] && product.images[0] !== null"
+                      [lazyLoad]="ApiUpProdImgs + product.images[0]"
+                      [defaultImage]="'/assets/defaultImages/default.png'" class="img-fluid rounded"
+                      style="max-height: 180px; object-fit: contain;"
+                      onerror="this.src='assets/images/placeholder.png'" />
+                    <!-- Placeholder -->
+                    <div *ngIf="!previewMainImg && (!isEditMode || !product.images || !product.images[0] || product.images[0] === null)"
+                      class="d-flex align-items-center justify-content-center h-100">
+                      <i class="bi bi-image display-4 text-muted"></i>
+                    </div>
+
+                    <!-- Delete button for existing uploaded image -->
+                    <button *ngIf="!previewMainImg && isEditMode && product.images && product.images[0] && product.images[0] !== null" type="button"
+                      class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2" (click)="onDeleteUploadedImage(0)"
+                      [title]="'productManagement.deleteUploadedImage' | translate">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="col-12 col-md-8">
+                  <input type="file" class="form-control mb-2" accept="image/jpeg,image/png,image/webp"
+                    (change)="onMainImageSelect($event)" />
+                  <small class="text-muted d-block">
+                    <i class="bi bi-info-circle me-1"></i>
+                    {{ 'productManagement.imageRequirements' | translate }}
+                  </small>
+                  <button *ngIf="previewMainImg" type="button" class="btn btn-sm btn-danger mt-2"
+                    (click)="onImageRemove('main')">
+                    <i class="bi bi-trash me-1"></i>
+                    {{ 'productManagement.removeImage' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional Images -->
+        <div class="mb-4">
+          <label class="form-label fw-bold">
+            {{ 'productManagement.additionalImages' | translate }}
+            <small class="text-muted">({{ 'productManagement.optional' | translate }})</small>
+          </label>
+          <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg-3" *ngFor="let img of [0,1,2,3,4,5,6,7,8]; trackBy: trackByIndex">
+              <div class="card h-100">
+                <div class="card-body p-2">
+                  <div class="border rounded bg-light text-center mb-2 position-relative" style="height: 120px;">
+                    <!-- Preview of newly selected image -->
+                    <img *ngIf="previewAdditionalImgs[img]" [src]="previewAdditionalImgs[img]" loading="lazy"
+                      class="img-fluid rounded" style="max-height: 110px; object-fit: contain;" />
+                    <!-- Existing uploaded image -->
+                    <img *ngIf="!previewAdditionalImgs[img] && isEditMode && product.images && product.images[img + 1] && product.images[img + 1] !== null"
+                      [lazyLoad]="ApiUpProdImgs + product.images[img + 1]"
+                      [defaultImage]="'/assets/defaultImages/default.png'" class="img-fluid rounded"
+                      style="max-height: 110px; object-fit: contain;"
+                      onerror="this.src='assets/images/placeholder.png'" />
+                    <!-- Placeholder -->
+                    <div
+                      *ngIf="!previewAdditionalImgs[img] && (!isEditMode || !product.images || !product.images[img + 1] || product.images[img + 1] === null)"
+                      class="d-flex align-items-center justify-content-center h-100">
+                      <i class="bi bi-image text-muted"></i>
+                    </div>
+
+                    <!-- Delete button for existing uploaded image -->
+                    <button
+                      *ngIf="!previewAdditionalImgs[img] && isEditMode && product.images && product.images[img + 1] && product.images[img + 1] !== null"
+                      type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1"
+                      (click)="onDeleteUploadedImage(img + 1)"
+                      [title]="'productManagement.deleteUploadedImage' | translate">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                  <input type="file" class="form-control form-control-sm mb-1" accept="image/jpeg,image/png,image/webp"
+                    (change)="onAdditionalImageSelect($event, img)" />
+                  <button *ngIf="previewAdditionalImgs[img]" type="button" class="btn btn-sm btn-danger w-100"
+                    (click)="onImageRemove('additional', img)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+          <button class="btn btn-secondary" mat-button matStepperPrevious>
+            <i class="bi bi-arrow-left me-2"></i>
+            {{ 'productManagement.back' | translate }}
+          </button>
+          <button class="btn btn-primary" mat-button matStepperNext>
+            {{ 'productManagement.next' | translate }}
+            <i class="bi bi-arrow-right ms-2"></i>
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+    <!-- Step 4: Specifications -->
+    <mat-step [label]="'productManagement.specifications' | translate">
+      <div class="p-4">
+        <div class="row">
+          <!-- Common Specs -->
+          <div class="col-12 mb-3">
+            <h6 class="text-primary border-bottom pb-2">
+              <i class="bi bi-cpu-fill me-2"></i>
+              {{ 'productManagement.commonSpecs' | translate }}
+            </h6>
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="processor" class="form-label">
+              <i class="bi bi-cpu me-1"></i>
+              {{ 'code_301' | translate }}
+            </label>
+            <input type="text" class="form-control" id="processor" placeholder="Intel Core i7 / AMD Ryzen 7"
+              [(ngModel)]="product.specifications.processor" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="graphics" class="form-label">
+              <i class="bi bi-gpu-card me-1"></i>
+              {{ 'code_302' | translate }}
+            </label>
+            <input type="text" class="form-control" id="graphics" placeholder="NVIDIA RTX 3060"
+              [(ngModel)]="product.specifications.graphics" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="ram" class="form-label">
+              <i class="bi bi-memory me-1"></i>
+              {{ 'code_303' | translate }}
+            </label>
+            <input type="text" class="form-control" id="ram" placeholder="16GB DDR4"
+              [(ngModel)]="product.specifications.ram" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="storage" class="form-label">
+              <i class="bi bi-device-hdd me-1"></i>
+              {{ 'code_304' | translate }}
+            </label>
+            <input type="text" class="form-control" id="storage" placeholder="512GB SSD"
+              [(ngModel)]="product.specifications.storage" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="operatingSystem" class="form-label">
+              <i class="bi bi-window me-1"></i>
+              {{ 'code_305' | translate }}
+            </label>
+            <input type="text" class="form-control" id="operatingSystem" placeholder="Windows 11 / Android 13"
+              [(ngModel)]="product.specifications.operatingSystem" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="color" class="form-label">
+              <i class="bi bi-palette me-1"></i>
+              {{ 'code_311' | translate }}
+            </label>
+            <input type="text" class="form-control" id="color" placeholder="Black / Silver / Blue"
+              [(ngModel)]="product.specifications.color" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="battery" class="form-label">
+              <i class="bi bi-battery-charging me-1"></i>
+              {{ 'code_308' | translate }}
+            </label>
+            <input type="text" class="form-control" id="battery" placeholder="5000mAh / 56Wh"
+              [(ngModel)]="product.specifications.battery" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="dateManufactured" class="form-label">
+              <i class="bi bi-calendar-check me-1"></i>
+              {{ 'productManagement.yearManufactured' | translate }}
+            </label>
+            <input type="number" class="form-control" id="dateManufactured" placeholder="2024"
+              [(ngModel)]="product.specifications.dateManufactured" />
+          </div>
+
+          <div class="col-12 mb-3">
+            <label for="connectivities" class="form-label">
+              <i class="bi bi-wifi me-1"></i>
+              {{ 'code_312' | translate }}
+            </label>
+            <input type="text" class="form-control" id="connectivities" placeholder="Wi-Fi 6, Bluetooth 5.3, 5G"
+              [(ngModel)]="product.specifications.connectivities" />
+          </div>
+
+          <!-- PC Specific Specs -->
+          <div class="col-12 mt-4 mb-3">
+            <h6 class="text-primary border-bottom pb-2">
+              <i class="bi bi-laptop-fill me-2"></i>
+              {{ 'productManagement.pcSpecs' | translate }}
+            </h6>
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="display" class="form-label">
+              <i class="bi bi-display me-1"></i>
+              {{ 'code_306' | translate }}
+            </label>
+            <input type="text" class="form-control" id="display" placeholder="15.6 FHD IPS"
+              [(ngModel)]="product.specifications.display" />
+          </div>
+          <!-- keyboard -->
+          <div class="col-12 col-md-6 mb-3">
+            <label for="keyboard" class="form-label">
+              <i class="bi bi-keyboard me-1"></i>
+              {{'code_601' | translate}}
+            </label>
+            <input type="text" class="form-control" id="keyboard" placeholder="Rétroéclairé RGB, AZERTY"
+              [(ngModel)]="product.specifications.keyboard" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="charger" class="form-label">
+              <i class="bi bi-plug me-1"></i>
+              {{ 'code_309' | translate }}
+            </label>
+            <input type="text" class="form-control" id="charger" placeholder="65W USB-C"
+              [(ngModel)]="product.specifications.charger" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="alimentation" class="form-label">
+              <i class="bi bi-lightning-charge me-1"></i>
+              {{ 'code_310' | translate }}
+            </label>
+            <input type="text" class="form-control" id="alimentation" placeholder="AC 100-240V"
+              [(ngModel)]="product.specifications.alimentation" />
+          </div>
+
+          <!-- Smartphone Specific Specs -->
+          <div class="col-12 mt-4 mb-3">
+            <h6 class="text-primary border-bottom pb-2">
+              <i class="bi bi-phone-fill me-2"></i>
+              {{ 'productManagement.smartphoneSpecs' | translate }}
+            </h6>
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="mainCamera" class="form-label">
+              <i class="bi bi-camera me-1"></i>
+              {{ 'code_315' | translate }}
+            </label>
+            <input type="text" class="form-control" id="mainCamera" placeholder="48MP + 8MP + 2MP"
+              [(ngModel)]="product.specifications.mainCamera" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="selfieCamera" class="form-label">
+              <i class="bi bi-person-bounding-box me-1"></i>
+              {{ 'code_316' | translate }}
+            </label>
+            <input type="text" class="form-control" id="selfieCamera" placeholder="16MP"
+              [(ngModel)]="product.specifications.selfieCamera" />
+          </div>
+
+          <!-- Additional Specs -->
+          <div class="col-12 mt-4 mb-3">
+            <h6 class="text-primary border-bottom pb-2">
+              <i class="bi bi-gear-fill me-2"></i>
+              {{ 'productManagement.additionalSpecs' | translate }}
+            </h6>
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="size" class="form-label">
+              <i class="bi bi-arrows-fullscreen me-1"></i>
+              {{ 'code_317' | translate }}
+            </label>
+            <input type="text" class="form-control" id="size" placeholder="160 x 74 x 8.5 mm"
+              [(ngModel)]="product.specifications.size" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="weight" class="form-label">
+              <i class="bi bi-box me-1"></i>
+              {{ 'code_313' | translate }}
+            </label>
+            <input type="text" class="form-control" id="weight" placeholder="180g / 2.1kg"
+              [(ngModel)]="product.specifications.weight" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="ports" class="form-label">
+              <i class="bi bi-usb-symbol me-1"></i>
+              {{ 'code_314' | translate }}
+            </label>
+            <input type="text" class="form-control" id="ports" placeholder="2x USB-C, 1x USB-A, HDMI, 3.5mm"
+              [(ngModel)]="product.specifications.ports" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="frequency" class="form-label">
+              <i class="bi bi-broadcast me-1"></i>
+              {{ 'code_321' | translate }}
+            </label>
+            <input type="text" class="form-control" id="frequency" placeholder="2.4GHz / 5GHz"
+              [(ngModel)]="product.specifications.frequency" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="wireless" class="form-label">
+              <i class="bi bi-wifi me-1"></i>
+              {{ 'code_320' | translate }}
+            </label>
+            <input type="text" class="form-control" id="wireless" placeholder="Wi-Fi 6, Bluetooth 5.3"
+              [(ngModel)]="product.specifications.wireless" />
+          </div>
+
+          <div class="col-12 col-md-6 mb-3">
+            <label for="connecteur" class="form-label">
+              <i class="bi bi-usb-plug me-1"></i>
+              {{ 'code_319' | translate }}
+            </label>
+            <input type="text" class="form-control" id="connecteur" placeholder="USB-C"
+              [(ngModel)]="product.specifications.connecteur" />
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+          <button class="btn btn-secondary" mat-button matStepperPrevious>
+            <i class="bi bi-arrow-left me-2"></i>
+            {{ 'productManagement.back' | translate }}
+          </button>
+        </div>
+      </div>
+    </mat-step>
+  </mat-stepper>
+</div>

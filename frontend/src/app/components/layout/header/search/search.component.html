@@ -1,0 +1,93 @@
+<div class="search-wrapper">
+  <!-- Search Container -->
+  <div class="search-container">
+    <!-- Category Dropdown -->
+    <div class="category-dropdown">
+      <select
+        class="category-select"
+        [(ngModel)]="selectedCategory"
+        (change)="onSearchTermChange()"
+      >
+        <option value="all">{{ 'code_101' | translate }}</option>
+        <option *ngFor="let category of categories" [value]="category.name.fr">
+          {{ category.name | translateField }}
+        </option>
+      </select>
+      <i class="bi bi-chevron-down dropdown-icon"></i>
+    </div>
+
+    <!-- Search Input -->
+    <input
+      type="text"
+      class="search-input"
+      [placeholder]="'code_100' | translate"
+      [(ngModel)]="searchTerm"
+      (input)="onSearchTermChange()"
+      (keyup.enter)="onSearch()"
+      (focus)="onFocus()"
+      (blur)="hideSuggestions()"
+    />
+
+    <!-- Clear Button -->
+    <button
+      *ngIf="searchTerm"
+      class="clear-btn"
+      (click)="clearSearch()"
+      type="button"
+      aria-label="Clear search"
+    >
+      <span class="material-icons">close</span>
+    </button>
+
+    <!-- Search Button -->
+    <button
+      class="search-btn"
+      (click)="onSearch()"
+      type="button"
+      aria-label="Search"
+    >
+      <span class="material-icons">search</span>
+    </button>
+  </div>
+
+  <!-- Search Suggestions Dropdown -->
+  <div
+    class="suggestions-dropdown"
+    *ngIf="showSuggestions && (isSearching || searchResults.length > 0 || (searchTerm.length >= 2 && !isSearching && searchResults.length === 0))"
+  >
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isSearching">
+      <span class="material-icons animate-spin">refresh</span>
+      <span class="loading-text">Searching...</span>
+    </div>
+
+    <!-- Search Results -->
+    <div
+      class="suggestion-item"
+      *ngFor="let product of searchResults"
+      (mousedown)="selectProduct(product)"
+    >
+      <img
+        [lazyLoad]="apiUpload + product.images[0]"
+        [defaultImage]="'/assets/defaultImages/product_default.png'"
+        [alt]="product.name"
+        class="product-image"
+        onerror="this.src='assets/images/placeholder.png'"
+      />
+      <div class="product-info">
+        <div class="product-name">
+          {{ product.name }}
+        </div>
+        <div class="product-price">
+          {{ product.actualPrice }} DH
+        </div>
+      </div>
+    </div>
+
+    <!-- No Results -->
+    <div class="no-results" *ngIf="!isSearching && searchResults.length === 0 && searchTerm.length >= 2">
+      <span class="material-icons">search_off</span>
+      <span class="no-results-text">No results found</span>
+    </div>
+  </div>
+</div>

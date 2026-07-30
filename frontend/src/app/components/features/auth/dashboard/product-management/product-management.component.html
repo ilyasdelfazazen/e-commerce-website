@@ -1,0 +1,251 @@
+<div class="container-fluid py-4">
+  <!-- Alert Messages -->
+  <div class="row mb-3" *ngIf="errorMessage || successMessage">
+    <div class="col-12">
+      <div class="alert alert-danger alert-dismissible fade show" role="alert" *ngIf="errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        {{ errorMessage }}
+        <button type="button" class="btn-close" (click)="errorMessage = null"></button>
+      </div>
+      <div class="alert alert-success alert-dismissible fade show" role="alert" *ngIf="successMessage">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        {{ successMessage }}
+        <button type="button" class="btn-close" (click)="successMessage = null"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="mb-4">
+    <h2 class="mb-0">{{ 'productManagement.title' | translate }}</h2>
+    <div class="row">
+      <div class="col-12 d-flex justify-content-between align-items-center">
+        <button class="btn btn-primary w-50 mx-auto" (click)="openAddDialog()">
+          <i class="bi bi-plus-circle me-2"></i>
+          {{ 'productManagement.addProduct' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="row" *ngIf="isLoading">
+    <div class="col-12 text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'code_502' | translate }}</span>
+      </div>
+      <p class="mt-3">{{ 'code_502' | translate }}</p>
+    </div>
+  </div>
+
+  <!-- Products Display by Category -->
+  <div class="row" *ngIf="!isLoading">
+    <div class="col-12">
+      <p-tabView>
+        <p-tabPanel *ngFor="let category of allCategories; trackBy: trackById" >
+          <ng-template pTemplate="header">
+            <i [class]="category.icon +' me-2'"></i>
+            <span>{{category.name | translateField}}</span>
+          </ng-template>
+          <!-- Search Box -->
+          <div class="mb-3">
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-search"></i>
+              </span>
+              <input 
+                type="text" 
+                class="form-control" 
+                [placeholder]="'code_100' | translate"
+                [value]="getSearchTerm(category._id)"
+                (input)="searchInCategory(category._id, $any($event.target).value)"
+              />
+            </div>
+          </div>
+
+          <!-- Activated Products Section -->
+          <div class="mb-4">
+            <div class="card shadow-sm">
+              <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                  <i class="bi bi-check-circle me-2"></i>
+                  {{ 'productManagement.activatedProducts' | translate }} 
+                  <span class="badge bg-light text-success ms-2">
+                    {{ getFilteredProducts(category._id).activated.length }}
+                  </span>
+                </h5>
+              </div>
+              <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                <div class="row g-3" *ngIf="getFilteredProducts(category._id).activated.length > 0">
+                  <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 col-xl-2" 
+                       *ngFor="let product of getFilteredProducts(category._id).activated; trackBy: trackById">
+                    <div class="card h-100 border-success">
+                      <img 
+                        [lazyLoad]="ApiUpProdImgs + product?.images[0]" 
+                        [defaultImage]="'/assets/defaultImages/product_default.png'"
+                        class="card-img-top"
+                        style="height: 200px; object-fit: cover;"
+                        [alt]="product?.name"
+                        onerror="this.src='assets/images/placeholder.png'"
+                      />
+                      <div class="card-body">
+                        <h6 class="card-title text-truncate" [title]="product?.name">
+                          {{ product?.name }}
+                        </h6>
+                        <div class="small text-muted">
+                          <div class="d-flex justify-content-between mb-1">
+                            <span><i class="bi bi-eye me-1"></i>{{ 'code_113' | translate }}:</span>
+                            <strong>{{ product?.statistics?.view || 0 }}</strong>
+                          </div>
+                          <div class="d-flex justify-content-between mb-1">
+                            <span><i class="bi bi-cursor me-1"></i>{{ 'dashboard.buyClicks' | translate }}:</span>
+                            <strong>{{ product?.statistics?.buy_clicks || 0 }}</strong>
+                          </div>
+                          <div class="d-flex justify-content-between">
+                            <span><i class="bi bi-cart-plus me-1"></i>{{ 'dashboard.cartAdditions' | translate }}:</span>
+                            <strong>{{ product?.statistics?.cart_additions || 0 }}</strong>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="card-footer bg-transparent row">
+                        <button class="btn btn-sm btn-outline-primary col-6" (click)="openUpdateDialog(product)">
+                          <i class="bi bi-pencil me-1"></i>
+                          {{ 'productManagement.edit' | translate }}
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger col-6" (click)="deleteProduct(product)">
+                          <i class="bi bi-trash me-1"></i>
+                          {{ 'productManagement.delete' | translate }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-center py-5 text-muted" *ngIf="getFilteredProducts(category._id).activated.length === 0">
+                  <i class="bi bi-inbox display-1"></i>
+                  <p class="mt-3">{{ 'productManagement.noActivatedProducts' | translate }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Deactivated Products Section -->
+          <div class="mb-4">
+            <div class="card shadow-sm">
+              <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                  <i class="bi bi-x-circle me-2"></i>
+                  {{ 'productManagement.deactivatedProducts' | translate }}
+                  <span class="badge bg-light text-warning ms-2">
+                    {{ getFilteredProducts(category._id).deactivated.length }}
+                  </span>
+                </h5>
+              </div>
+              <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                <div class="row g-3" *ngIf="getFilteredProducts(category._id).deactivated.length > 0">
+                  <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 col-xl-2" 
+                       *ngFor="let product of getFilteredProducts(category._id).deactivated; trackBy: trackById">
+                    <div class="card h-100 border-warning">
+                      <img 
+                        [lazyLoad]="ApiUpProdImgs + product?.images[0]"
+                        [defaultImage]="'/assets/defaultImages/product_default.png'" 
+                        class="card-img-top"
+                        style="height: 200px; object-fit: cover; opacity: 0.7;"
+                        [alt]="product?.name"
+                        onerror="this.src='assets/images/placeholder.png'"
+                      />
+                      <div class="card-body">
+                        <h6 class="card-title text-truncate" [title]="product?.name">
+                          {{ product?.name }}
+                        </h6>
+                        <div class="small text-muted">
+                          <div class="d-flex justify-content-between mb-1">
+                            <span><i class="bi bi-eye me-1"></i>{{ 'code_113' | translate }}:</span>
+                            <strong>{{ product?.statistics?.view || 0 }}</strong>
+                          </div>
+                          <div class="d-flex justify-content-between mb-1">
+                            <span><i class="bi bi-cursor me-1"></i>{{ 'dashboard.buyClicks' | translate }}:</span>
+                            <strong>{{ product?.statistics?.buy_clicks || 0 }}</strong>
+                          </div>
+                          <div class="d-flex justify-content-between">
+                            <span><i class="bi bi-cart-plus me-1"></i>{{ 'dashboard.cartAdditions' | translate }}:</span>
+                            <strong>{{ product?.statistics?.cart_additions || 0 }}</strong>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="card-footer bg-transparent row">
+                        <button class="btn btn-sm btn-outline-primary col-6" (click)="openUpdateDialog(product)">
+                          <i class="bi bi-pencil me-1"></i>
+                          {{ 'productManagement.edit' | translate }}
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger col-6" (click)="deleteProduct(product)">
+                          <i class="bi bi-trash me-1"></i>
+                          {{ 'productManagement.delete' | translate }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-center py-5 text-muted" *ngIf="getFilteredProducts(category._id).deactivated.length === 0">
+                  <i class="bi bi-inbox display-1"></i>
+                  <p class="mt-3">{{ 'productManagement.noDeactivatedProducts' | translate }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+  </div>
+</div>
+
+<!-- Single Product Dialog (for both Add and Update) -->
+<p-dialog
+  [modal]="true"
+  [header]="isEditMode ? ('productManagement.updateProduct' | translate) : ('productManagement.addProduct' | translate)"
+  [draggable]="false"
+  [resizable]="false"
+  [(visible)]="displayDialog"
+  [style]="{ width: '90vw', maxWidth: '1200px' }"
+  [contentStyle]="{ 'max-height': '80vh', 'overflow': 'auto' }"
+>
+  <!-- Reusable Product Form Component -->
+  <app-product-form
+    [product]="selectedProduct"
+    [allCategories]="allCategories"
+    [allSorts]="allSorts"
+    [allBrands]="allBrands"
+    [selectedSortId]="selectedSortId"
+    [isEditMode]="isEditMode"
+    [isSaving]="isSaving"
+    [previewMainImg]="previewMainImg"
+    [previewAdditionalImgs]="previewAdditionalImgs"
+    (sortIdChange)="onSortIdChange($event)"
+    (mainImageSelected)="selectMainImg($event)"
+    (additionalImageSelected)="selectAdditionalImg($event.event, $event.index)"
+    (imageRemoved)="removeImage($event.type, $event.index)"
+    (uploadedImageDeleted)="deleteUploadedImage($event)"
+  ></app-product-form>
+
+  <!-- Dialog Footer -->
+  <ng-template pTemplate="footer">
+    <button 
+      (click)="submitForm()" 
+      class="btn"
+      [ngClass]="isEditMode ? 'btn-success' : 'btn-primary'"
+      [disabled]="isSaving"
+    >
+      <span class="spinner-border spinner-border-sm me-2" *ngIf="isSaving"></span>
+      <i class="bi me-2" [ngClass]="isEditMode ? 'bi-check-circle' : 'bi-plus-circle'" *ngIf="!isSaving"></i>
+      {{ isSaving ? ('productManagement.saving' | translate) : (isEditMode ? ('productManagement.update' | translate) : ('productManagement.create' | translate)) }}
+    </button>
+    <button 
+      type="button" 
+      class="btn btn-secondary" 
+      (click)="closeDialog()"
+      [disabled]="isSaving"
+    >
+      {{ 'productManagement.cancel' | translate }}
+    </button>
+  </ng-template>
+</p-dialog>

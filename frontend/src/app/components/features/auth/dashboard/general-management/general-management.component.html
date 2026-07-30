@@ -1,0 +1,500 @@
+<p-tabView>
+  <!-- General Settings Tab -->
+  <p-tabPanel>
+    <ng-template pTemplate="header">
+      <i class="bi bi-gear me-2"></i>
+      <span>{{ "code_500" | translate }}</span>
+    </ng-template>
+
+    <!-- Alert Messages -->
+    <div class="container mt-3" *ngIf="successMessage || errorMessage">
+      <div class="alert alert-success alert-dismissible fade show" role="alert" *ngIf="successMessage">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+        <button type="button" class="btn-close" (click)="successMessage = null"></button>
+      </div>
+      <div class="alert alert-danger alert-dismissible fade show" role="alert" *ngIf="errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+        <button type="button" class="btn-close" (click)="errorMessage = null"></button>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="container mt-4" *ngIf="isLoadingWebsite">
+      <div class="text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">{{ "code_502" | translate }}</span>
+        </div>
+        <p class="mt-2">{{ "code_503" | translate }}</p>
+      </div>
+    </div>
+
+    <!-- Website Form -->
+    <form #websiteForm="ngForm" class="container mt-3" *ngIf="!isLoadingWebsite">
+      <!-- Logo Section -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">{{ "code_504" | translate }}</h5>
+          <div class="row align-items-center">
+            <div class="col-12 col-md-3">
+              <label class="form-label">{{ "code_505" | translate }}</label>
+              <img [lazyLoad]="apiUploadLogo + website.logo_website"
+                [defaultImage]="'/assets/defaultImages/default.png'" alt="Website Logo"
+                class="img-thumbnail d-block w-100" style="max-height: 100px; object-fit: contain" />
+              <!-- <div *ngIf="!website.logo_website" class="text-muted small">
+                {{ "code_506" | translate }}
+              </div> -->
+            </div>
+            <div class="col-12 col-md-9">
+              <label for="logoInput" class="form-label">{{
+                "code_507" | translate
+                }}</label>
+              <input type="file" id="logoInput" name="logo_website" class="form-control" accept="image/*"
+                (change)="selectLogoImg($event)" />
+              <small class="form-text text-muted">
+                {{ "code_508" | translate }}
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mb-4">
+        <div class="card-body">
+          <!-- Icon Section -->
+          <h5 class="card-title mb-3">{{ "code_568" | translate }}</h5>
+          <div class="row align-items-center">
+            <div class="col-12 col-md-3">
+              <label class="form-label">{{ "code_569" | translate }}</label>
+              <img [lazyLoad]="apiUploadIcon + website.icon_website"
+                [defaultImage]="'/assets/defaultImages/default.png'" alt="Website Icon"
+                class="img-thumbnail d-block w-100" style="max-height: 100px; object-fit: contain" />
+              <!-- <div *ngIf="!website.icon_website" class="text-muted small">
+                {{ "code_570" | translate }}
+              </div> -->
+            </div>
+            <div class="col-12 col-md-9">
+              <label for="iconInput" class="form-label">{{
+                "code_571" | translate
+                }}</label>
+              <input type="file" id="iconInput" name="icon_website" class="form-control"
+                accept="image/x-icon,image/png,image/svg+xml" (change)="selectIconImg($event)" />
+              <small class="form-text text-muted">
+                {{ "code_572" | translate }}
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Basic Information -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">{{ "code_509" | translate }}</h5>
+          <div class="row">
+            <div class="form-group col-12 col-md-4 mb-3">
+              <label class="form-label" for="websiteName">
+                {{ "code_510" | translate }} <span class="text-danger">*</span>
+              </label>
+              <input [(ngModel)]="website.name_website" name="name_website" class="form-control" type="text"
+                id="websiteName" required #nameInput="ngModel" />
+              <div class="invalid-feedback" [class.d-block]="nameInput.invalid && nameInput.touched">
+                {{ "code_511" | translate }}
+              </div>
+            </div>
+
+            <div class="form-group col-12 col-md-4 mb-3">
+              <label for="websiteEmail" class="form-label">
+                {{ "code_512" | translate }} <span class="text-danger">*</span>
+              </label>
+              <input [(ngModel)]="website.email_website" name="email_website" class="form-control" type="email"
+                id="websiteEmail" required email #emailInput="ngModel" />
+              <div class="invalid-feedback" [class.d-block]="emailInput.invalid && emailInput.touched">
+                <span *ngIf="emailInput.errors?.['required']">{{
+                  "code_513" | translate
+                  }}</span>
+                <span *ngIf="emailInput.errors?.['email']">{{
+                  "code_514" | translate
+                  }}</span>
+              </div>
+            </div>
+
+            <div class="form-group col-12 col-md-4 mb-3">
+              <label for="websitePhone" class="form-label">
+                {{ "code_515" | translate }} <span class="text-danger">*</span>
+              </label>
+              <input [(ngModel)]="website.telephone_website" name="telephone_website" class="form-control" type="tel"
+                id="websitePhone" required #phoneInput="ngModel" />
+              <div class="invalid-feedback" [class.d-block]="phoneInput.invalid && phoneInput.touched">
+                {{ "code_516" | translate }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location Information -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">{{ "code_517" | translate }}</h5>
+          <div class="row">
+            <div class="form-group col-12 col-md-6 mb-3">
+              <label for="storeAddress" class="form-label">{{
+                "code_518" | translate
+                }}</label>
+              <input [(ngModel)]="website.store_address" name="store_address" type="text" id="storeAddress"
+                class="form-control" />
+            </div>
+
+            <div class="form-group col-12 col-md-6 mb-3">
+              <label for="googleMapLink" class="form-label">{{
+                "code_519" | translate
+                }}</label>
+              <input [(ngModel)]="website.store_googleMapLink" name="store_googleMapLink" type="url"
+                class="form-control" id="googleMapLink" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="form-group col-12 col-md-6 mb-3">
+              <label for="storeLatitude" class="form-label">{{
+                "code_520" | translate
+                }}</label>
+              <input [(ngModel)]="website.store_latitude" name="store_latitude" type="number" step="any"
+                class="form-control" id="storeLatitude" />
+            </div>
+
+            <div class="form-group col-12 col-md-6 mb-3">
+              <label for="storeLongitude" class="form-label">{{
+                "code_521" | translate
+                }}</label>
+              <input [(ngModel)]="website.store_longitude" name="store_longitude" type="number" step="any"
+                class="form-control" id="storeLongitude" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Social Media Information -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">{{"code_5191" | translate}}</h5>
+          <div class="row">
+            <div class="form-group col-12 col-md-6 mb-3">
+              <label for="facebookLink" class="form-label">{{"code_5192" | translate}}</label>
+              <input [(ngModel)]="website.facebook_link" name="facebook_link" type="url" class="form-control"
+                id="facebookLink" placeholder="https://facebook.com/..." />
+            </div>
+            <div class="form-group col-12 col-md-6 mb-3">
+              <label for="instagramLink" class="form-label">{{"code_5193" | translate}}</label>
+              <input [(ngModel)]="website.instagram_link" name="instagram_link" type="url" class="form-control"
+                id="instagramLink" placeholder="https://instagram.com/..." />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex justify-content-center gap-2 mb-4">
+        <button (click)="updateWebsite()" type="button" class="btn btn-primary"
+          [disabled]="isSubmittingWebsite || !websiteForm.valid">
+          <span *ngIf="!isSubmittingWebsite">
+            <i class="bi bi-send"></i> {{ "code_522" | translate }}
+          </span>
+          <span *ngIf="isSubmittingWebsite">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            {{ "code_523" | translate }}
+          </span>
+        </button>
+
+        <button (click)="resetToDefault()" type="button" class="btn btn-outline-secondary"
+          [disabled]="isSubmittingWebsite">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          {{ "code_524" | translate }}
+        </button>
+      </div>
+    </form>
+  </p-tabPanel>
+
+  <!-- Slider Management Tab -->
+  <p-tabPanel>
+    <ng-template pTemplate="header">
+      <i class="bi bi-image me-2"></i>
+      <span>{{ "code_501" | translate }}</span>
+    </ng-template>
+
+    <!-- Alert Messages -->
+    <div class="container mt-3" *ngIf="successMessage || errorMessage">
+      <div class="alert alert-success alert-dismissible fade show" role="alert" *ngIf="successMessage">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+        <button type="button" class="btn-close" (click)="successMessage = null"></button>
+      </div>
+      <div class="alert alert-danger alert-dismissible fade show" role="alert" *ngIf="errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+        <button type="button" class="btn-close" (click)="errorMessage = null"></button>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- Add New Slide Section -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">{{ "code_525" | translate }}</h5>
+          <form #slideForm="ngForm">
+            <div class="row">
+              <div class="form-group col-12 col-md-6 mb-3">
+                <label for="slideImage" class="form-label">
+                  {{ "code_526" | translate }}
+                  <span class="text-danger">*</span>
+                </label>
+                <input required type="file" name="slideImage" id="slideImage" class="form-control" accept="image/*"
+                  (change)="selectSlideImg($event)" />
+                <small class="text-muted">
+                  {{ "code_527" | translate }}
+                </small>
+              </div>
+
+              <div class="form-group col-12 col-md-3 mb-3">
+                <label for="slideMobile" class="form-label">
+                  {{ "code_528" | translate }}
+                  <span class="text-danger">*</span>
+                </label>
+                <select required name="mobile" id="slideMobile" class="form-select" [(ngModel)]="slide.isMobile">
+                  <option [ngValue]="false">
+                    {{ "code_529" | translate }}
+                  </option>
+                  <option [ngValue]="true">{{ "code_530" | translate }}</option>
+                </select>
+              </div>
+
+              <div class="form-group col-12 col-md-3 mb-3">
+                <label for="slideActive" class="form-label">
+                  {{ "code_531" | translate }}
+                  <span class="text-danger">*</span>
+                </label>
+                <select required name="active" id="slideActive" class="form-select" [(ngModel)]="slide.isActive">
+                  <option [ngValue]="true">{{ "code_532" | translate }}</option>
+                  <option [ngValue]="false">
+                    {{ "code_533" | translate }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2">
+              <button class="btn btn-primary" type="button" (click)="createSlide()"
+                [disabled]="isSubmittingSlide || !slideForm.valid">
+                <span *ngIf="!isSubmittingSlide">
+                  <i class="bi bi-plus-circle"></i> {{ "code_534" | translate }}
+                </span>
+                <span *ngIf="isSubmittingSlide">
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  {{ "code_535" | translate }}
+                </span>
+              </button>
+              <button class="btn btn-outline-secondary" type="button" (click)="resetSlideFormPublic()"
+                [disabled]="isSubmittingSlide">
+                <i class="bi bi-x-circle"></i> {{ "code_536" | translate }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Loading Spinner for Slides -->
+      <div class="text-center my-4" *ngIf="isLoadingSlides">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">{{ "code_537" | translate }}</span>
+        </div>
+        <p class="mt-2">{{ "code_537" | translate }}</p>
+      </div>
+
+      <!-- Slides Display -->
+      <div class="row" *ngIf="!isLoadingSlides">
+        <!-- Desktop Slides -->
+        <div class="col-12 col-lg-6 mb-4">
+          <div class="card">
+            <div class="card-header bg-primary text-white">
+              <h5 class="mb-0">
+                <i class="bi bi-laptop me-2"></i>{{ "code_538" | translate }}
+                <span class="badge bg-light text-dark ms-2">{{
+                  desktopSlides.length
+                  }}</span>
+              </h5>
+            </div>
+            <div class="card-body">
+              <div *ngIf="desktopSlides.length === 0" class="text-center text-muted py-4">
+                <i class="bi bi-image" style="font-size: 3rem"></i>
+                <p class="mt-2">{{ "code_539" | translate }}</p>
+              </div>
+
+              <div class="row" *ngIf="desktopSlides.length > 0">
+                <div class="col-12 col-md-6 mb-3" *ngFor="
+                    let desktopSlide of desktopSlides;
+                    trackBy: trackBySlideId
+                  ">
+                  <div class="card h-100" [class.border-success]="desktopSlide.isActive"
+                    [class.border-warning]="!desktopSlide.isActive">
+                    <div class="position-relative">
+                      <img [lazyLoad]="apiUploadSlider + desktopSlide.image"
+                        [defaultImage]="'/assets/defaultImages/default.png'" class="card-img-top"
+                        [alt]="'Desktop slide ' + desktopSlide._id" style="height: 200px; object-fit: cover" />
+                      <span class="position-absolute top-0 end-0 m-2 badge" [class.bg-success]="desktopSlide.isActive"
+                        [class.bg-warning]="!desktopSlide.isActive">
+                        {{
+                        desktopSlide.isActive
+                        ? ("code_532" | translate)
+                        : ("code_533" | translate)
+                        }}
+                      </span>
+                    </div>
+                    <div class="card-body">
+                      <div class="mb-2">
+                        <label class="form-label small">{{
+                          "code_542" | translate
+                          }}</label>
+                        <select class="form-select form-select-sm" [(ngModel)]="desktopSlide.isMobile"
+                          [name]="'mobile_' + desktopSlide._id">
+                          <option [ngValue]="false">
+                            {{ "code_529" | translate }}
+                          </option>
+                          <option [ngValue]="true">
+                            {{ "code_530" | translate }}
+                          </option>
+                        </select>
+                      </div>
+
+                      <div class="mb-2">
+                        <label class="form-label small">{{
+                          "code_531" | translate
+                          }}</label>
+                        <select class="form-select form-select-sm" [(ngModel)]="desktopSlide.isActive"
+                          [name]="'active_' + desktopSlide._id">
+                          <option [ngValue]="true">
+                            {{ "code_532" | translate }}
+                          </option>
+                          <option [ngValue]="false">
+                            {{ "code_533" | translate }}
+                          </option>
+                        </select>
+                      </div>
+
+                      <p class="small text-muted mb-2">
+                        <i class="bi bi-calendar"></i>
+                        {{ desktopSlide.createdAt | date : "short" }}
+                      </p>
+
+                      <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-primary flex-fill" type="button"
+                          (click)="updateSlide(desktopSlide)">
+                          <i class="bi bi-save"></i>
+                          {{ "code_543" | translate }}
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger flex-fill"
+                          (click)="confirmDeleteSlide(desktopSlide)">
+                          <i class="bi bi-trash"></i>
+                          {{ "code_544" | translate }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Slides -->
+        <div class="col-12 col-lg-6 mb-4">
+          <div class="card">
+            <div class="card-header bg-info text-white">
+              <h5 class="mb-0">
+                <i class="bi bi-phone me-2"></i>{{ "code_540" | translate }}
+                <span class="badge bg-light text-dark ms-2">{{
+                  mobileSlides.length
+                  }}</span>
+              </h5>
+            </div>
+            <div class="card-body">
+              <div *ngIf="mobileSlides.length === 0" class="text-center text-muted py-4">
+                <i class="bi bi-phone" style="font-size: 3rem"></i>
+                <p class="mt-2">{{ "code_541" | translate }}</p>
+              </div>
+
+              <div class="row" *ngIf="mobileSlides.length > 0">
+                <div class="col-12 col-md-6 mb-3" *ngFor="
+                    let mobileSlide of mobileSlides;
+                    trackBy: trackBySlideId
+                  ">
+                  <div class="card h-100" [class.border-success]="mobileSlide.isActive"
+                    [class.border-warning]="!mobileSlide.isActive">
+                    <div class="position-relative">
+                      <img [lazyLoad]="apiUploadSlider + mobileSlide.image"
+                        [defaultImage]="'/assets/defaultImages/default.png'" class="card-img-top"
+                        [alt]="'Mobile slide ' + mobileSlide._id" style="height: 200px; object-fit: cover" />
+                      <span class="position-absolute top-0 end-0 m-2 badge" [class.bg-success]="mobileSlide.isActive"
+                        [class.bg-warning]="!mobileSlide.isActive">
+                        {{
+                        mobileSlide.isActive
+                        ? ("code_532" | translate)
+                        : ("code_533" | translate)
+                        }}
+                      </span>
+                    </div>
+                    <div class="card-body">
+                      <div class="mb-2">
+                        <label class="form-label small">{{
+                          "code_542" | translate
+                          }}</label>
+                        <select class="form-select form-select-sm" [(ngModel)]="mobileSlide.isMobile"
+                          [name]="'mobile_' + mobileSlide._id">
+                          <option [ngValue]="false">
+                            {{ "code_529" | translate }}
+                          </option>
+                          <option [ngValue]="true">
+                            {{ "code_530" | translate }}
+                          </option>
+                        </select>
+                      </div>
+
+                      <div class="mb-2">
+                        <label class="form-label small">{{
+                          "code_531" | translate
+                          }}</label>
+                        <select class="form-select form-select-sm" [(ngModel)]="mobileSlide.isActive"
+                          [name]="'active_' + mobileSlide._id">
+                          <option [ngValue]="true">
+                            {{ "code_532" | translate }}
+                          </option>
+                          <option [ngValue]="false">
+                            {{ "code_533" | translate }}
+                          </option>
+                        </select>
+                      </div>
+
+                      <p class="small text-muted mb-2">
+                        <i class="bi bi-calendar"></i>
+                        {{ mobileSlide.createdAt | date : "short" }}
+                      </p>
+
+                      <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-primary flex-fill" type="button"
+                          (click)="updateSlide(mobileSlide)">
+                          <i class="bi bi-save"></i>
+                          {{ "code_543" | translate }}
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger flex-fill"
+                          (click)="confirmDeleteSlide(mobileSlide)">
+                          <i class="bi bi-trash"></i>
+                          {{ "code_544" | translate }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </p-tabPanel>
+</p-tabView>

@@ -1,0 +1,333 @@
+<div *ngIf="product" class="product-detail-container">
+  <div class="product-main-section">
+    <!-- Left side - Image thumbnails with navigation -->
+    <div class="product-thumbnails">
+      <button class="thumbnail-nav-btn thumbnail-nav-prev" (click)="scrollThumbnails('prev')"
+        [disabled]="!canScrollPrev" *ngIf="product.images && product.images.length > 4">
+        <span class="material-icons">keyboard_arrow_up</span>
+      </button>
+
+      <div class="thumbnail-list" #thumbnailList>
+        <div *ngFor="let image of product.images; let i = index" class="thumbnail-item"
+          [class.active]="selectedImageIndex === i" (click)="selectImage(i)">
+          <img [lazyLoad]="apiUpload + image" [defaultImage]="'/assets/defaultImages/product_default.png'"
+            [alt]="product.name" />
+        </div>
+      </div>
+
+      <button class="thumbnail-nav-btn thumbnail-nav-next" (click)="scrollThumbnails('next')"
+        [disabled]="!canScrollNext" *ngIf="product.images && product.images.length > 4">
+        <span class="material-icons">keyboard_arrow_down</span>
+      </button>
+    </div>
+
+    <!-- Center - Main image -->
+    <div class="product-main-image">
+      <div class="image-container" (mousemove)="onMouseMove($event)" (mouseleave)="onMouseLeave()"
+        (click)="onImageClick($event)" [class.zoomed]="isZoomed">
+        <img #mainImage [lazyLoad]="apiUpload + product.images[selectedImageIndex] || product.images[0]"
+          [defaultImage]="'/assets/defaultImages/product_default.png'" [alt]="product.name"
+          [style.transform-origin]="transformOrigin" />
+        <!-- Zoom hint for mobile users -->
+        <!-- <div class="zoom-hint" *ngIf="isMobile && !isZoomed">
+          <span class="material-icons">touch_app</span>
+          <span>{{ 'code_402' | translate }}</span>
+        </div> -->
+        <!-- <button class="zoom-btn" (click)="toggleFullscreen()">
+          <span class="material-icons">{{ isFullscreen ? 'fullscreen_exit' : 'fullscreen' }}</span>
+        </button> -->
+      </div>
+    </div>
+
+    <!-- Right side - Product details -->
+    <div class="product-info">
+      <div class="stock-badge-success" *ngIf="product.stock > 0 ;else outOfStock">
+        {{ "code_70" | translate | uppercase }}
+      </div>
+      <ng-template #outOfStock>
+        <div class="stock-badge">
+          {{ "code_71" | translate | uppercase }}
+        </div>
+      </ng-template>
+
+      <h1 class="product-title">{{ product.name }}</h1>
+
+      <div class="product-pricing">
+        <span class="current-price">
+          {{ product.actualPrice || product.originalPrice }} {{ "code_050" | translate }}
+        </span>
+        <span class="original-price" *ngIf="product.actualPrice && product.actualPrice < product.originalPrice">
+          {{ product.originalPrice }} {{ "code_050" | translate }}
+        </span>
+        <!-- Discount Badge -->
+        <div class="discount-badge" *ngIf="hasDiscount">
+          -{{ discountPercentage }}%
+        </div>
+      </div>
+
+      <div class="product-meta">
+        <div class="meta-row">
+          <span class="meta-label">{{ "code_119" | translate }}</span>
+          <span class="meta-value text-capitalize">{{ product.brandId?.name }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">{{ "code_72" | translate | titlecase }}</span>
+          <span class="meta-value">{{ product.stock }} {{ "code_115" | translate | titlecase }}</span>
+        </div>
+        <!-- Product etat : new or old .. -->
+        <div class="meta-row" *ngIf="product?.etat">
+          <span class="meta-label">{{ "code_600" | translate }}</span>
+          <span class="meta-value">{{ product?.etat | translateField }}</span>
+        </div>
+      </div>
+
+      <div class="quantity-selector">
+        <div class="quantity-controls">
+          <button class="qty-btn" (click)="decreaseQuantity()" [disabled]="quantity <= 1">
+            <span class="material-icons">remove</span>
+          </button>
+          <span class="quantity-display">{{ quantity }}</span>
+          <button class="qty-btn" (click)="increaseQuantity()" [disabled]="quantity >= product.stock">
+            <span class="material-icons">add</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="product-actions">
+        <button class="btn-whatsapp" [disabled]="product.stock === 0" (click)="buyNow()">
+          <svg class="whatsapp-icon" viewBox="0 0 24 24">
+            <path
+              d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.319 1.592 5.548 0 10.058-4.51 10.061-10.06.001-2.69-1.046-5.219-2.946-7.121s-4.43-2.945-7.121-2.945c-5.549 0-10.059 4.511-10.062 10.06-.001 2.12.573 3.824 1.688 5.632l-.994 3.634 3.702-.971c.001-.001.001-.001.001-.001zm11.366-7.312c-.315-.158-1.86-.918-2.149-1.023-.289-.105-.499-.158-.709.158-.21.316-.814 1.023-.997 1.234-.183.21-.367.236-.682.079-.315-.158-1.33-.49-2.53-1.561-.933-.833-1.562-1.862-1.745-2.177-.183-.316-.02-.486.138-.644.142-.142.315-.368.473-.552.158-.184.21-.316.315-.526.105-.21.053-.394-.026-.552-.079-.158-.709-1.709-.972-2.339-.256-.612-.516-.53-.709-.54l-.604-.011c-.21 0-.551.079-.84.394-.289.316-1.103 1.078-1.103 2.629 0 1.551 1.129 3.05 1.287 3.26.158.21 2.221 3.392 5.38 4.757.751.325 1.337.518 1.794.662.755.239 1.442.205 1.985.124.605-.09 1.86-.762 2.123-1.472.262-.71.262-1.315.183-1.472-.078-.158-.289-.25-.604-.408z" />
+          </svg>
+          <span>{{ "code_004" | translate }}</span>
+        </button>
+        <button class="btn-cart" [disabled]="product.stock === 0" (click)="addToCart(product)">
+          <span class="material-icons">shopping_cart</span>
+        </button>
+      </div>
+
+      <div class="product-features">
+        <div class="feature-item">
+          <span class="material-icons">local_shipping</span>
+          <span class="feature-text">{{'code_73' | translate}}</span>
+        </div>
+        <div class="feature-item">
+          <span class="material-icons">verified_user</span>
+          <span class="feature-text">{{'code_74' | translate}}</span>
+        </div>
+        <div class="feature-item">
+          <span class="material-icons">assignment_return</span>
+          <span class="feature-text">{{'code_75' | translate}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Specifications and Description Section -->
+  <div class="product-details-tabs m-3 m-md-0">
+    <div class="tabs-header">
+      <button class="tab-btn" [class.active]="activeTab === 'description'" (click)="activeTab = 'description'"
+        *ngIf="product.description">
+        {{ "code_400" | translate }}
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'specifications'" (click)="activeTab = 'specifications'"
+        *ngIf="product.specifications">
+        {{ "code_300" | translate }}
+      </button>
+    </div>
+
+    <div class="tabs-content">
+      <!-- Description Tab -->
+      <div class="tab-panel" *ngIf="activeTab === 'description' && product.description">
+        <p class="description-text">{{ product.description | translateField }}</p>
+      </div>
+
+      <!-- Specifications Tab -->
+      <div class="tab-panel specifications-grid" *ngIf="activeTab === 'specifications' && product.specifications">
+        <div class="spec-group" *ngIf="product.specifications.processor">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">memory</span>
+            <span class="spec-label">{{ "code_301" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.processor }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.graphics">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">videogame_asset</span>
+            <span class="spec-label">{{ "code_302" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.graphics }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.ram">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">storage</span>
+            <span class="spec-label">{{ "code_303" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.ram }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.storage">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">save</span>
+            <span class="spec-label">{{ "code_304" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.storage }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.display">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">monitor</span>
+            <span class="spec-label">{{ "code_306" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.display }}</span>
+          </div>
+        </div>
+        <!-- keyboard -->
+        <div class="spec-group" *ngIf="product.specifications.keyboard">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">keyboard</span>
+            <span class="spec-label">{{'code_601' | translate}}</span>
+            <span class="spec-value">{{ product.specifications.keyboard }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.battery">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">battery_charging_full</span>
+            <span class="spec-label">{{ "code_308" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.battery }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.camera">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">camera_alt</span>
+            <span class="spec-label">{{ "code_307" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.camera }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.mainCamera">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">camera_alt</span>
+            <span class="spec-label">{{ "code_315" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.mainCamera }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.selfieCamera">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">camera_front</span>
+            <span class="spec-label">{{ "code_316" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.selfieCamera }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.operatingSystem">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">computer</span>
+            <span class="spec-label">{{ "code_305" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.operatingSystem }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.connectivities">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">wifi</span>
+            <span class="spec-label">{{ "code_312" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.connectivities }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.ports">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">usb</span>
+            <span class="spec-label">{{ "code_314" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.ports }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.weight">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">fitness_center</span>
+            <span class="spec-label">{{ "code_313" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.weight }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.size">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">aspect_ratio</span>
+            <span class="spec-label">{{ "code_317" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.size }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.color">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">palette</span>
+            <span class="spec-label">{{ "code_311" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.color }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.charger">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">power</span>
+            <span class="spec-label">{{ "code_309" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.charger }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.alimentation">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">electrical_services</span>
+            <span class="spec-label">{{ "code_310" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.alimentation }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.connecteur">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">cable</span>
+            <span class="spec-label">{{ "code_319" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.connecteur }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.wireless">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">wifi</span>
+            <span class="spec-label">{{ "code_320" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.wireless }}</span>
+          </div>
+        </div>
+
+        <div class="spec-group" *ngIf="product.specifications.frequency">
+          <div class="spec-row">
+            <span class="material-icons spec-icon">graphic_eq</span>
+            <span class="spec-label">{{ "code_321" | translate }}</span>
+            <span class="spec-value">{{ product.specifications.frequency }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Similar Products -->
+  <div class="similar-products" *ngIf="productsByCategoryName && productsByCategoryName.length > 0">
+    <h5 class="section-title fs-5 fw-bold">{{ "code_401" | translate }}</h5>
+    <div class="momayaz-carousel" dir="ltr">
+      <p-carousel [value]="productsByCategoryName" [numVisible]="6" [numScroll]="2"
+        [responsiveOptions]="carouselResponsiveOptions" [circular]="true" [autoplayInterval]="5000"
+        [showIndicators]="true" [showNavigators]="true" [style]="{ direction: 'ltr' }">
+        <ng-template let-product pTemplate="item">
+          <div class="carousel-item-wrapper" [dir]="isRTL ? 'rtl' : 'ltr'">
+            <app-product-card [product]="product" [apiUpload]="apiUpload"></app-product-card>
+          </div>
+        </ng-template>
+      </p-carousel>
+    </div>
+  </div>
+</div>

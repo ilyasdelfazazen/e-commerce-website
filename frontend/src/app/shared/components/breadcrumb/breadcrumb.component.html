@@ -1,0 +1,25 @@
+<nav class="breadcrumb-outer" [class.rtl]="isRTL()" *ngIf="breadcrumbs && breadcrumbs.length > 0">
+  <div class="momayaz-container">
+    <ol class="breadcrumb-list list-unstyled">
+      <li class="breadcrumb-item" *ngFor="let breadcrumb of breadcrumbs; let last = last">
+        <a *ngIf="!last" [routerLink]="breadcrumb.url" class="breadcrumb-link">
+          <span *ngIf="breadcrumb.label === 'Accueil'" class="material-icons home-icon">home</span>
+          <span *ngIf="breadcrumb.label !== 'Accueil'" class="ms-2 label-text capitalize">
+            {{ breadcrumb.label | translateCategory }}
+          </span>
+        </a>
+
+        <span *ngIf="last" class="breadcrumb-current">
+          <!-- <span *ngIf="breadcrumb.label === 'Accueil'" class="material-icons home-icon">home</span> -->
+          <span *ngIf="breadcrumb.label !== 'Accueil'" class="ms-2 label-text capitalize">
+            {{ breadcrumb.label | translateCategory }}
+          </span>
+        </span>
+
+        <span *ngIf="!last" class="material-icons separator">
+          {{ isRTL() ? 'chevron_left' : 'chevron_right' }}
+        </span>
+      </li>
+    </ol>
+  </div>
+</nav>

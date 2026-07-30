@@ -1,0 +1,58 @@
+<div class="momayaz-container mt-3 mt-lg-4 mb-3 mb-lg-4">
+    <div class="row g-3">
+      <!-- Desktop Sidebar Filter -->
+      <nav class="col-12 col-md-3 col-lg-3 hidden-mobile">
+        <div class="filter-sidebar">
+          <app-filter (filterChanged)="applyFilters($event)"></app-filter>
+        </div>
+      </nav>
+  
+      <!-- Main Content Area -->
+      <div class="col-12 col-md-9 col-lg-9">
+        <!-- Mobile Filter -->
+        <div class="visible-mobile mb-3">
+          <app-filter (filterChanged)="applyFilters($event)"></app-filter>
+        </div>
+  
+        <!-- Products Section -->
+        <div *ngIf="products && products.length > 0">
+          <h1 class="section-title">{{ "code_51" | translate | titlecase }}</h1>
+          <h5 class="text-secondary mb-3">
+            {{ "code_52" | translate }} {{ products.length }} {{ "code_53" | translate }}
+          </h5>
+          
+          <div class="row g-3 g-md-4">
+            <div
+              class="col-4 col-md-4 col-xl-3"
+              *ngFor="let product of products.slice(first, first + rows)"
+            >
+              <app-product-card
+                [product]="product"
+                [apiUpload]="apiUpload"
+              ></app-product-card>
+            </div>
+          </div>
+  
+          <!-- Pagination -->
+          <div class="d-flex justify-content-center mt-4" *ngIf="totalRecords > rows">
+            <p-paginator
+              [first]="first"
+              [rows]="rows"
+              [totalRecords]="totalRecords"
+              (onPageChange)="onPageChange($event)"
+              styleClass="momayaz-paginator"
+            ></p-paginator>
+          </div>
+        </div>
+  
+        <!-- No Products Found -->
+        <div *ngIf="!products || products.length === 0" class="no-products-container">
+          <div class="no-products-content">
+            <i class="bi bi-inbox"></i>
+            <h3>{{'code_77' | translate }}</h3>
+            <p>{{'code_78' | translate }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

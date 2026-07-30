@@ -1,0 +1,170 @@
+<!-- Floating Chat Button -->
+<div class="chat-button" (click)="toggleChat()" [class.open]="isOpen">
+  <i class="bi bi-chat-dots-fill"></i>
+  <span class="badge" *ngIf="!isOpen && messages.length > 0">{{
+    messages.length
+  }}</span>
+</div>
+
+<!-- Chat Window -->
+<div class="chat-window" [class.open]="isOpen">
+  <!-- Language Selection Screen -->
+  <div *ngIf="!languageSelected" class="language-selection">
+    <div class="language-header">
+      <i class="bi bi-translate"></i>
+      <h5>Choose Your Language</h5>
+      <p>Choisissez votre langue | اختر لغتك</p>
+    </div>
+    <div class="language-buttons">
+      <button class="language-btn" (click)="selectLanguage('fr')">
+        <i class="bi bi-flag"></i>
+        <span>Français</span>
+      </button>
+      <button class="language-btn" (click)="selectLanguage('ar')">
+        <i class="bi bi-flag"></i>
+        <span>العربية</span>
+      </button>
+      <button class="language-btn" (click)="selectLanguage('en')">
+        <i class="bi bi-flag"></i>
+        <span>English</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Chat Interface (shown after language selection) -->
+  <div *ngIf="languageSelected" class="chat-interface">
+    <!-- Header -->
+    <div class="chat-header">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-robot me-2"></i>
+          <div>
+            <h6 class="mb-0">Assistant IA</h6>
+            <small class="text-white-50">
+              {{
+                currentLanguage === "ar"
+                  ? "متصل"
+                  : currentLanguage === "en"
+                  ? "Online"
+                  : "En ligne"
+              }}
+            </small>
+          </div>
+        </div>
+        <!-- FIND THIS SECTION IN YOUR HEADER: -->
+        <div class="d-flex align-items-center gap-2">
+          <!-- REPLACE THE DROPDOWN WITH THIS: -->
+          <div class="language-selector">
+            <button class="btn btn-sm btn-light" (click)="toggleLanguageMenu()">
+              {{ getLanguageLabel(currentLanguage) }}
+              <i
+                class="bi"
+                [class.bi-chevron-down]="!showLanguageMenu"
+                [class.bi-chevron-up]="showLanguageMenu"
+              ></i>
+            </button>
+            <ul class="language-menu" *ngIf="showLanguageMenu">
+              <li (click)="changeLanguage('fr')">
+                <i class="bi bi-flag"></i> Français
+              </li>
+              <li (click)="changeLanguage('ar')">
+                <i class="bi bi-flag"></i> العربية
+              </li>
+              <li (click)="changeLanguage('en')">
+                <i class="bi bi-flag"></i> English
+              </li>
+            </ul>
+          </div>
+
+          <!-- Clear Chat -->
+          <button
+            class="btn btn-sm btn-light"
+            (click)="clearChat()"
+            [title]="
+              currentLanguage === 'ar'
+                ? 'مسح المحادثة'
+                : currentLanguage === 'en'
+                ? 'Clear chat'
+                : 'Effacer le chat'
+            "
+          >
+            <i class="bi bi-trash"></i>
+          </button>
+
+          <!-- Close Button -->
+          <button class="btn btn-sm btn-light" (click)="toggleChat()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div
+      class="chat-messages"
+      #messagesContainer
+      [class.rtl]="currentLanguage === 'ar'"
+    >
+      <div
+        *ngFor="let message of messages"
+        class="message-wrapper"
+        [class.user]="message.role === 'user'"
+        [class.bot]="message.role === 'bot'"
+      >
+        <div class="message">
+          <div class="message-content" [innerHTML]="message.content"></div>
+          <div class="message-time">
+            {{ message.timestamp | date : "HH:mm" }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Typing Indicator -->
+      <div *ngIf="isTyping" class="message-wrapper bot">
+        <div class="message typing-indicator">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input">
+      <div class="input-group">
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="userInput"
+          (keypress)="onKeyPress($event)"
+          [placeholder]="
+            currentLanguage === 'ar'
+              ? 'اكتب رسالتك...'
+              : currentLanguage === 'fr'
+              ? 'Tapez votre message...'
+              : 'Type your message...'
+          "
+          [disabled]="isTyping"
+          [dir]="currentLanguage === 'ar' ? 'rtl' : 'ltr'"
+        />
+        <button
+          class="btn btn-primary"
+          (click)="sendMessage()"
+          [disabled]="!userInput.trim() || isTyping"
+        >
+          <i class="bi bi-send-fill"></i>
+        </button>
+      </div>
+      <small class="text-muted d-block mt-1">
+        <i class="bi bi-info-circle"></i>
+        {{
+          currentLanguage === "ar"
+            ? "اسأل عن منتجاتنا التقنية"
+            : currentLanguage === "en"
+            ? "Ask about our tech products"
+            : "Posez vos questions sur nos produits tech"
+        }}
+      </small>
+    </div>
+  </div>
+</div>

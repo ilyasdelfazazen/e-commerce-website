@@ -1,0 +1,113 @@
+// Profile Management Styles
+
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+  }
+  
+  .profile-image-wrapper {
+    position: relative;
+    display: inline-block;
+    
+    img, div {
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease;
+    }
+    
+    &:hover img,
+    &:hover div {
+      transform: scale(1.05);
+    }
+  }
+  
+  .btn {
+    transition: all 0.3s ease;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    &:active {
+      transform: translateY(0);
+    }
+  }
+  
+  .bg-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  
+  // Smooth input focus
+  .form-control,
+  .form-select {
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    
+    &:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+  }
+  
+  // Stats animation
+  .row.g-2 .col-6 > div {
+    transition: all 0.3s ease;
+    
+    &:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+  }
+  
+  // Badge pulse animation
+  .badge.bg-success {
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+  
+  // Alert styling
+  .alert {
+    border-left: 4px solid;
+    
+    &.alert-info {
+      border-left-color: #0dcaf0;
+    }
+  }
+  
+  // Loading spinner
+  .spinner-border {
+    animation: spinner-border 0.75s linear infinite;
+  }
+  
+  // Responsive adjustments
+  @media (max-width: 991px) {
+    .col-lg-4,
+    .col-lg-8 {
+      margin-bottom: 1rem;
+    }
+  }
+  
+  // Image preview enhancements
+  #imageInput {
+    cursor: pointer;
+    
+    &:hover {
+      border-color: #667eea;
+    }
+  }
+  
+  // Password visibility toggle
+  .input-group-text {
+    cursor: pointer;
+  }
